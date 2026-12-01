@@ -1,0 +1,1343 @@
+[
+  {
+    "id": 1,
+    "title_fr": "Interstellar",
+    "title_en": "Interstellar",
+    "year": 2014,
+    "director": "Christopher Nolan",
+    "genres": [
+      "Science-Fiction",
+      "Aventure"
+    ],
+    "runtime": "2h49",
+    "cast": "Matthew McConaughey, Anne Hathaway, Jessica Chastain",
+    "tagline": "L'humanité est née sur Terre. Elle n'était pas destinée à y mourir.",
+    "synopsis": "Un ancien pilote traverse un trou de ver près de Saturne pour trouver une nouvelle planète habitable.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BYzdjMDAxZGItMjI2My00ODA1LTlkNzItOWFjMDU5ZDJlYWY3XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 2,
+    "title_fr": "Inception",
+    "title_en": "Inception",
+    "year": 2010,
+    "director": "Christopher Nolan",
+    "genres": [
+      "Science-Fiction",
+      "Thriller"
+    ],
+    "runtime": "2h28",
+    "cast": "Leonardo DiCaprio, Joseph Gordon-Levitt, Marion Cotillard",
+    "tagline": "Votre esprit est la scène du crime.",
+    "synopsis": "Un voleur spécialisé dans l'extraction de secrets dans les rêves doit implanter une idée dans un subconscient.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_SX600.jpg"
+  },
+  {
+    "id": 3,
+    "title_fr": "The Dark Knight : Le Chevalier Noir",
+    "title_en": "The Dark Knight",
+    "year": 2008,
+    "director": "Christopher Nolan",
+    "genres": [
+      "Action",
+      "Crime"
+    ],
+    "runtime": "2h32",
+    "cast": "Christian Bale, Heath Ledger, Aaron Eckhart",
+    "tagline": "Why so serious?",
+    "synopsis": "Un justicier masqué affronte un criminel anarchiste au visage maquillé qui plonge Gotham dans le chaos.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_SX600.jpg"
+  },
+  {
+    "id": 4,
+    "title_fr": "Oppenheimer",
+    "title_en": "Oppenheimer",
+    "year": 2023,
+    "director": "Christopher Nolan",
+    "genres": [
+      "Biopic",
+      "Drame"
+    ],
+    "runtime": "3h00",
+    "cast": "Cillian Murphy, Emily Blunt, Robert Downey Jr.",
+    "tagline": "Le monde change à jamais.",
+    "synopsis": "L'histoire du physicien qui a dirigé le projet Manhattan pour créer la première bombe atomique.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BN2JkMDc5MGQtZjg3YS00NmFiLWIyZmQtZTJmNTM5MjVmYTQ4XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 5,
+    "title_fr": "Dune",
+    "title_en": "Dune",
+    "year": 2021,
+    "director": "Denis Villeneuve",
+    "genres": [
+      "Science-Fiction",
+      "Aventure"
+    ],
+    "runtime": "2h35",
+    "cast": "Timothée Chalamet, Rebecca Ferguson, Zendaya",
+    "tagline": "La peur tue l'esprit.",
+    "synopsis": "Un jeune héritier est envoyé sur une planète désertique hostile qui produit la ressource la plus précieuse de l'univers.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNWIyNmU5MGYtZDZmNi00ZjAwLWJlYjgtZTc0ZGIxMDE4ZGYwXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 6,
+    "title_fr": "Avatar",
+    "title_en": "Avatar",
+    "year": 2009,
+    "director": "James Cameron",
+    "genres": [
+      "Science-Fiction",
+      "Aventure"
+    ],
+    "runtime": "2h42",
+    "cast": "Sam Worthington, Zoe Saldaña, Sigourney Weaver",
+    "tagline": "Entrez dans le monde de Pandora.",
+    "synopsis": "Un ancien marine paraplégique contrôle un corps hybride sur une lune luxuriante habitée par un peuple bleu.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMDEzMmQwZjctZWU2My00MWNlLWE0NjItMDJlYTRlNGJiZjcyXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 7,
+    "title_fr": "Titanic",
+    "title_en": "Titanic",
+    "year": 1997,
+    "director": "James Cameron",
+    "genres": [
+      "Romance",
+      "Drame"
+    ],
+    "runtime": "3h14",
+    "cast": "Leonardo DiCaprio, Kate Winslet, Billy Zane",
+    "tagline": "Rien sur Terre ne pourra les séparer.",
+    "synopsis": "Une romance impossible naît à bord d'un paquebot réputé insubmersible lors de son voyage inaugural en 1912.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BYzYyN2FiZmUtYWYzMy00MzViLWJkZTMtOGY1ZjgzNWMwN2YxXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 8,
+    "title_fr": "Matrix",
+    "title_en": "The Matrix",
+    "year": 1999,
+    "director": "Lana & Lilly Wachowski",
+    "genres": [
+      "Science-Fiction",
+      "Action"
+    ],
+    "runtime": "2h16",
+    "cast": "Keanu Reeves, Laurence Fishburne, Carrie-Anne Moss",
+    "tagline": "La pilule bleue ou la pilule rouge ?",
+    "synopsis": "Un programmeur découvre que le monde dans lequel il vit est une simulation contrôlée par des machines.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BN2NmN2VhMTQtMDNiOS00NDlhLTliMjgtODE2ZTY0ODQyNDRhXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 9,
+    "title_fr": "Le Seigneur des Anneaux : La Communauté de l'Anneau",
+    "title_en": "The Lord of the Rings: The Fellowship of the Ring",
+    "year": 2001,
+    "director": "Peter Jackson",
+    "genres": [
+      "Fantasy",
+      "Aventure"
+    ],
+    "runtime": "2h58",
+    "cast": "Elijah Wood, Ian McKellen, Viggo Mortensen",
+    "tagline": "Un anneau pour les gouverner tous.",
+    "synopsis": "Un jeune Hobbit quitte sa contrée paisible avec huit compagnons pour détruire un artefact maléfique dans un volcan.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNzIxMDQ2YTctNDY4MC00ZTRhLTk4ODQtMTVlOWY4NTdiYmMwXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 10,
+    "title_fr": "Harry Potter à l'école des sorciers",
+    "title_en": "Harry Potter and the Sorcerer's Stone",
+    "year": 2001,
+    "director": "Chris Columbus",
+    "genres": [
+      "Fantasy",
+      "Famille"
+    ],
+    "runtime": "2h32",
+    "cast": "Daniel Radcliffe, Emma Watson, Rupert Grint",
+    "tagline": "Que la magie commence.",
+    "synopsis": "Un orphelin vivant sous un escalier découvre à onze ans qu'il est un sorcier célèbre et rejoint une école magique.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNTU1MzgyMDMtMzBlZS00YzczLThmYWEtMjU3YmFlOWEyMjE1XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 11,
+    "title_fr": "Star Wars : Un nouvel espoir",
+    "title_en": "Star Wars",
+    "year": 1977,
+    "director": "George Lucas",
+    "genres": [
+      "Science-Fiction",
+      "Aventure"
+    ],
+    "runtime": "2h01",
+    "cast": "Mark Hamill, Harrison Ford, Carrie Fisher",
+    "tagline": "Il y a bien longtemps, dans une galaxie lointaine...",
+    "synopsis": "Un jeune fermier d'une planète désertique aide un contrebandier et un vieux chevalier à sauver une princesse rebelle.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BOGUwMDk0Y2MtNjBlNi00NmRiLTk2MWYtMGMyMDlhYmI4ZDBjXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 12,
+    "title_fr": "Avengers : Endgame",
+    "title_en": "Avengers: Endgame",
+    "year": 2019,
+    "director": "Anthony & Joe Russo",
+    "genres": [
+      "Action",
+      "Super-héros"
+    ],
+    "runtime": "3h01",
+    "cast": "Robert Downey Jr., Chris Evans, Scarlett Johansson",
+    "tagline": "Quoi qu'il en coûte.",
+    "synopsis": "Après la disparition de la moitié de l'univers, les survivants tentent un voyage dans le temps désespéré pour tout inverser.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMTc5MDE2ODcwNV5BMl5BanBnXkFtZTgwMzI2NzQ2NzM@._V1_SX600.jpg"
+  },
+  {
+    "id": 13,
+    "title_fr": "Spider-Man : New Generation",
+    "title_en": "Spider-Man: Into the Spider-Verse",
+    "year": 2018,
+    "director": "Bob Persichetti, Peter Ramsey",
+    "genres": [
+      "Animation",
+      "Action"
+    ],
+    "runtime": "1h57",
+    "cast": "Shameik Moore, Jake Johnson, Hailee Steinfeld",
+    "tagline": "Tout le monde peut porter le masque.",
+    "synopsis": "Un ado de Brooklyn mordu par une araignée radioactive rencontre des héros venus d'autres dimensions.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMjMwNDkxMTgzOF5BMl5BanBnXkFtZTgwNTkwNTQ3NjM@._V1_SX600.jpg"
+  },
+  {
+    "id": 14,
+    "title_fr": "Spider-Man : No Way Home",
+    "title_en": "Spider-Man: No Way Home",
+    "year": 2021,
+    "director": "Jon Watts",
+    "genres": [
+      "Action",
+      "Super-héros"
+    ],
+    "runtime": "2h28",
+    "cast": "Tom Holland, Zendaya, Benedict Cumberbatch",
+    "tagline": "Le multivers se déchaîne.",
+    "synopsis": "Après que son identité secrète est révélée, un sort raté fait apparaître des ennemis venus d'autres univers.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMmFiZGZjMmEtMTA0Ni00MzA2LTljMTYtZGI2MGJmZWYzZTQ2XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 15,
+    "title_fr": "Iron Man",
+    "title_en": "Iron Man",
+    "year": 2008,
+    "director": "Jon Favreau",
+    "genres": [
+      "Action",
+      "Science-Fiction"
+    ],
+    "runtime": "2h06",
+    "cast": "Robert Downey Jr., Gwyneth Paltrow, Jeff Bridges",
+    "tagline": "Les héros ne naissent pas, ils se construisent.",
+    "synopsis": "Un milliardaire fabricant d'armes fabrique une armure high-tech pour s'évader d'une grotte et changer de vie.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMTczNTI2ODUwOF5BMl5BanBnXkFtZTcwMTU0NTIzMw@@._V1_SX600.jpg"
+  },
+  {
+    "id": 16,
+    "title_fr": "Les Gardiens de la Galaxie",
+    "title_en": "Guardians of the Galaxy",
+    "year": 2014,
+    "director": "James Gunn",
+    "genres": [
+      "Science-Fiction",
+      "Comédie"
+    ],
+    "runtime": "2h01",
+    "cast": "Chris Pratt, Zoe Saldaña, Dave Bautista",
+    "tagline": "De rien.",
+    "synopsis": "Une bande de marginaux intergalactiques s'allie malgré eux pour protéger un orbe cosmique sur fond de cassettes années 80.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BM2ZmNjQ2MzAtNDlhNi00MmQyLWJhZDMtNmJiMjFlOWY4MzcxXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 17,
+    "title_fr": "Joker",
+    "title_en": "Joker",
+    "year": 2019,
+    "director": "Todd Phillips",
+    "genres": [
+      "Drame",
+      "Thriller"
+    ],
+    "runtime": "2h02",
+    "cast": "Joaquin Phoenix, Robert De Niro, Zazie Beetz",
+    "tagline": "Fais-moi un sourire.",
+    "synopsis": "Un humoriste marginalisé sombre lentement dans la folie et devient le symbole d'une révolte urbaine.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNzY3OWQ5NDktNWQ2OC00ZjdlLThkMmItMDhhNDk3NTFiZGU4XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 18,
+    "title_fr": "Pulp Fiction",
+    "title_en": "Pulp Fiction",
+    "year": 1994,
+    "director": "Quentin Tarantino",
+    "genres": [
+      "Crime",
+      "Drame"
+    ],
+    "runtime": "2h34",
+    "cast": "John Travolta, Samuel L. Jackson, Uma Thurman",
+    "tagline": "Tu ne connais pas les faits tant que tu n'as pas vu la fiction.",
+    "synopsis": "Plusieurs histoires entremêlées de truands, d'un boxeur et d'une mystérieuse mallette lumineuse à Los Angeles.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BYTViYTE3ZGQtNDBlMC00ZTAyLTkyODMtZGRiZDg0MjA2YThkXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 19,
+    "title_fr": "Django Unchained",
+    "title_en": "Django Unchained",
+    "year": 2012,
+    "director": "Quentin Tarantino",
+    "genres": [
+      "Western",
+      "Drame"
+    ],
+    "runtime": "2h45",
+    "cast": "Jamie Foxx, Christoph Waltz, Leonardo DiCaprio",
+    "tagline": "Le D est muet.",
+    "synopsis": "Un ancien esclave s'associe à un chasseur de primes allemand pour libérer sa femme d'une plantation brutale.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMjIyNTQ5NjQ1OV5BMl5BanBnXkFtZTcwODg1MDU4OA@@._V1_SX600.jpg"
+  },
+  {
+    "id": 20,
+    "title_fr": "Inglourious Basterds",
+    "title_en": "Inglourious Basterds",
+    "year": 2009,
+    "director": "Quentin Tarantino",
+    "genres": [
+      "Guerre",
+      "Drame"
+    ],
+    "runtime": "2h33",
+    "cast": "Brad Pitt, Christoph Waltz, Mélanie Laurent",
+    "tagline": "Il était une fois dans la France occupée.",
+    "synopsis": "Un commando américain et une propriétaire de cinéma parisien préparent chacun un piège contre des dignitaires nazis.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BODZhMWJlNjYtNDExNC00MTIzLTllM2ItOGQ2NGVjNDQ3MzkzXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 21,
+    "title_fr": "Fight Club",
+    "title_en": "Fight Club",
+    "year": 1999,
+    "director": "David Fincher",
+    "genres": [
+      "Drame",
+      "Thriller"
+    ],
+    "runtime": "2h19",
+    "cast": "Brad Pitt, Edward Norton, Helena Bonham Carter",
+    "tagline": "La première règle est de ne pas en parler.",
+    "synopsis": "Un employé insomniaque rencontre un vendeur de savon charismatique et fonde un cercle clandestin de combats.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BOTgyOGQ1NDItNGU3Ny00MjU3LTg2YWEtNmEyYjBiMjI1Y2M5XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 22,
+    "title_fr": "Seven",
+    "title_en": "Se7en",
+    "year": 1995,
+    "director": "David Fincher",
+    "genres": [
+      "Thriller",
+      "Crime"
+    ],
+    "runtime": "2h07",
+    "cast": "Brad Pitt, Morgan Freeman, Kevin Spacey",
+    "tagline": "Sept péchés capitaux. Sept façons de mourir.",
+    "synopsis": "Deux inspecteurs traquent un tueur en série qui met en scène ses crimes selon les sept péchés capitaux.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BY2IzNzMxZjctZjUxZi00YzAxLTk3ZjMtODFjODdhMDU5NDM1XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 23,
+    "title_fr": "Shutter Island",
+    "title_en": "Shutter Island",
+    "year": 2010,
+    "director": "Martin Scorsese",
+    "genres": [
+      "Thriller",
+      "Mystère"
+    ],
+    "runtime": "2h18",
+    "cast": "Leonardo DiCaprio, Mark Ruffalo, Ben Kingsley",
+    "tagline": "Certains endroits ne vous laissent jamais partir.",
+    "synopsis": "Deux marshals enquêtent sur la disparition impossible d'une patiente dans un hôpital psychiatrique sur une île isolée.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BN2FjNWExYzEtY2YzOC00YjNlLTllMTQtNmIwM2Q1YzBhOWM1XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 24,
+    "title_fr": "Le Loup de Wall Street",
+    "title_en": "The Wolf of Wall Street",
+    "year": 2013,
+    "director": "Martin Scorsese",
+    "genres": [
+      "Biopic",
+      "Comédie"
+    ],
+    "runtime": "3h00",
+    "cast": "Leonardo DiCaprio, Jonah Hill, Margot Robbie",
+    "tagline": "Gagne. Dépense. Fais la fête.",
+    "synopsis": "L'ascension fulgurante et les excès d'un courtier en bourse new-yorkais prêt à tout pour devenir millionnaire.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMjIxMjgxNTk0MF5BMl5BanBnXkFtZTgwNjIyOTg2MDE@._V1_SX600.jpg"
+  },
+  {
+    "id": 25,
+    "title_fr": "Le Parrain",
+    "title_en": "The Godfather",
+    "year": 1972,
+    "director": "Francis Ford Coppola",
+    "genres": [
+      "Crime",
+      "Drame"
+    ],
+    "runtime": "2h55",
+    "cast": "Marlon Brando, Al Pacino, James Caan",
+    "tagline": "Une offre qu'il ne pourra pas refuser.",
+    "synopsis": "Le fils réticent d'un puissant chef mafieux new-yorkais reprend progressivement les rênes de l'empire familial.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNGEwYjgwOGQtYjg5ZS00Njc1LTk2ZGEtM2QwZWQ2NjdhZTE5XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 26,
+    "title_fr": "Forrest Gump",
+    "title_en": "Forrest Gump",
+    "year": 1994,
+    "director": "Robert Zemeckis",
+    "genres": [
+      "Drame",
+      "Comédie"
+    ],
+    "runtime": "2h22",
+    "cast": "Tom Hanks, Robin Wright, Gary Sinise",
+    "tagline": "La vie, c'est comme une boîte de chocolats.",
+    "synopsis": "Un homme au grand cœur traverse sans le vouloir les grands événements de l'histoire américaine du XXe siècle.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNDYwNzVjMTItZmU5YS00YjQ5LTljYjgtMjY2NDVmYWMyNWFmXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 27,
+    "title_fr": "Retour vers le futur",
+    "title_en": "Back to the Future",
+    "year": 1985,
+    "director": "Robert Zemeckis",
+    "genres": [
+      "Science-Fiction",
+      "Comédie"
+    ],
+    "runtime": "1h56",
+    "cast": "Michael J. Fox, Christopher Lloyd, Lea Thompson",
+    "tagline": "Là où on va, on n'a pas besoin de route.",
+    "synopsis": "Un lycéen est propulsé en 1955 à bord d'une DeLorean modifiée et doit faire en sorte que ses parents tombent amoureux.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BZmM3ZjE0NzctNjBiOC00MDZmLTgzMTUtNGVlOWFlOTNiZDJiXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 28,
+    "title_fr": "Jurassic Park",
+    "title_en": "Jurassic Park",
+    "year": 1993,
+    "director": "Steven Spielberg",
+    "genres": [
+      "Aventure",
+      "Science-Fiction"
+    ],
+    "runtime": "2h07",
+    "cast": "Sam Neill, Laura Dern, Jeff Goldblum",
+    "tagline": "La vie trouve toujours un chemin.",
+    "synopsis": "Des scientifiques visitent un parc insulaire où des dinosaures clonés finissent par échapper à tout contrôle.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMjM2MDgxMDg0Nl5BMl5BanBnXkFtZTgwNTM2OTM5NDE@._V1_SX600.jpg"
+  },
+  {
+    "id": 29,
+    "title_fr": "Gladiator",
+    "title_en": "Gladiator",
+    "year": 2000,
+    "director": "Ridley Scott",
+    "genres": [
+      "Action",
+      "Drame"
+    ],
+    "runtime": "2h35",
+    "cast": "Russell Crowe, Joaquin Phoenix, Connie Nielsen",
+    "tagline": "Force et honneur.",
+    "synopsis": "Un général romain trahi et réduit en esclavage combat dans l'arène du Colisée pour venger sa famille.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BYWQ4YmNjYjEtOWE1Zi00Y2U4LWI4NTAtMTU0MjkxNWQ1ZmJiXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 30,
+    "title_fr": "Pirates des Caraïbes : La Malédiction du Black Pearl",
+    "title_en": "Pirates of the Caribbean: The Curse of the Black Pearl",
+    "year": 2003,
+    "director": "Gore Verbinski",
+    "genres": [
+      "Aventure",
+      "Action"
+    ],
+    "runtime": "2h23",
+    "cast": "Johnny Depp, Orlando Bloom, Keira Knightley",
+    "tagline": "Prends tout ce que tu peux, ne rends rien.",
+    "synopsis": "Un forgeron s'allie à un capitaine excentrique pour sauver la fille du gouverneur enlevée par un équipage maudit.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNDhlMzEyNzItMTA5Mi00YWRhLThlNTktYTQyMTA0MDIyNDEyXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 31,
+    "title_fr": "Intouchables",
+    "title_en": "The Intouchables",
+    "year": 2011,
+    "director": "Olivier Nakache & Éric Toledano",
+    "genres": [
+      "Comédie",
+      "Drame"
+    ],
+    "runtime": "1h52",
+    "cast": "François Cluzet, Omar Sy, Anne Le Ny",
+    "tagline": "Parfois il faut entrer dans le monde de quelqu'un d'autre pour découvrir ce qui manque au sien.",
+    "synopsis": "Un aristocrate tétraplégique engage comme auxiliaire de vie un jeune de banlieue tout juste sorti de prison.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMTYxNDA3MDQwNl5BMl5BanBnXkFtZTcwNTU4Mzc1Nw@@._V1_SX600.jpg"
+  },
+  {
+    "id": 32,
+    "title_fr": "Astérix et Obélix : Mission Cléopâtre",
+    "title_en": "Asterix & Obelix: Mission Cleopatra",
+    "year": 2002,
+    "director": "Alain Chabat",
+    "genres": [
+      "Comédie",
+      "Aventure"
+    ],
+    "runtime": "1h47",
+    "cast": "Gérard Depardieu, Christian Clavier, Jamel Debbouze",
+    "tagline": "C'est une bonne situation ça, scribe ?",
+    "synopsis": "Un architecte égyptien fait appel à deux irréductibles Gaulois pour bâtir un palais somptueux en trois mois.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMGYxYzkwZGUtNzkzNS00YTE2LWE2MjUtN2Q4YWY1ZjQ4ZDFjXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 33,
+    "title_fr": "La Haine",
+    "title_en": "La Haine",
+    "year": 1995,
+    "director": "Mathieu Kassovitz",
+    "genres": [
+      "Drame",
+      "Crime"
+    ],
+    "runtime": "1h38",
+    "cast": "Vincent Cassel, Hubert Koundé, Saïd Taghmaoui",
+    "tagline": "Jusqu'ici tout va bien.",
+    "synopsis": "Vingt-quatre heures dans la vie de trois amis de banlieue parisienne après une nuit d'émeutes.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMThlMDA3NDYtZGM2Zi00NmJhLThlYWItZjViZTkzZWU1ZWRiXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 34,
+    "title_fr": "OSS 117 : Le Caire, nid d'espions",
+    "title_en": "OSS 117: Cairo, Nest of Spies",
+    "year": 2006,
+    "director": "Michel Hazanavicius",
+    "genres": [
+      "Comédie",
+      "Espionnage"
+    ],
+    "runtime": "1h39",
+    "cast": "Jean Dujardin, Bérénice Bejo, Aure Atika",
+    "tagline": "Comment est votre blanquette ?",
+    "synopsis": "En 1955, un agent secret français arrogant et gaffeur est envoyé en Égypte pour mener une enquête sensible.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BZmFlZmI3ZTktYTM0MS00NmRjLTgwNDEtZTEzYmYzMmVhNDEyXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 35,
+    "title_fr": "Le Dîner de cons",
+    "title_en": "The Dinner Game",
+    "year": 1998,
+    "director": "Francis Veber",
+    "genres": [
+      "Comédie"
+    ],
+    "runtime": "1h20",
+    "cast": "Thierry Lhermitte, Jacques Villeret, Francis Huster",
+    "tagline": "Il est mignon monsieur Pignon, il est méchant monsieur Brochant.",
+    "synopsis": "Un éditeur invite un passionné de maquettes en allumettes à un dîner moqueur, mais rien ne se passe comme prévu.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BYjY4MzAyYmItODQ1Mi00MDlkLTlkNTMtODBmOTZmNzEwNzkyXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 36,
+    "title_fr": "Parasite",
+    "title_en": "Parasite",
+    "year": 2019,
+    "director": "Bong Joon-ho",
+    "genres": [
+      "Thriller",
+      "Drame"
+    ],
+    "runtime": "2h12",
+    "cast": "Song Kang-ho, Lee Sun-kyun, Cho Yeo-jeong",
+    "tagline": "Agis comme si c'était chez toi.",
+    "synopsis": "Une famille modeste s'infiltre peu à peu comme employés de maison chez une famille richissime de Séoul.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BYjk1Y2U4MjQtY2ZiNS00OWQyLWI3MmYtZWUwNmRjYWRiNWNhXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 37,
+    "title_fr": "Le Voyage de Chihiro",
+    "title_en": "Spirited Away",
+    "year": 2001,
+    "director": "Hayao Miyazaki",
+    "genres": [
+      "Animation",
+      "Fantasy"
+    ],
+    "runtime": "2h05",
+    "cast": "Rumi Hiiragi, Miyu Irino, Mari Natsuki",
+    "tagline": "Le tunnel menait dans une ville mystérieuse.",
+    "synopsis": "Une fillette doit travailler dans des bains publics pour esprits afin de libérer ses parents transformés en cochons.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNTEyNmEwOWUtYzkyOC00ZTQ4LTllZmUtMjk0Y2YwOGUzYjRiXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 38,
+    "title_fr": "Your Name",
+    "title_en": "Your Name.",
+    "year": 2016,
+    "director": "Makoto Shinkai",
+    "genres": [
+      "Animation",
+      "Romance"
+    ],
+    "runtime": "1h46",
+    "cast": "Ryunosuke Kamiki, Mone Kamishiraishi",
+    "tagline": "Je suis toujours à la recherche de quelqu'un.",
+    "synopsis": "Une lycéenne de campagne et un lycéen de Tokyo échangent mystérieusement leurs corps dans leurs rêves.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMjI1ODZkYTgtYTY3Yy00ZTJkLWFkOTgtZDUyYWM4MzQwNjk0XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 39,
+    "title_fr": "Le Château ambulant",
+    "title_en": "Howl's Moving Castle",
+    "year": 2004,
+    "director": "Hayao Miyazaki",
+    "genres": [
+      "Animation",
+      "Fantasy"
+    ],
+    "runtime": "1h59",
+    "cast": "Chieko Baisho, Takuya Kimura",
+    "tagline": "Les deux vivaient là.",
+    "synopsis": "Transformée en vieille femme par une sorcière jalouse, une chapelière trouve refuge dans la demeure mécanique d'un magicien.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMTY1OTg0MjE3MV5BMl5BanBnXkFtZTcwNTUxMTkyMQ@@._V1_SX600.jpg"
+  },
+  {
+    "id": 40,
+    "title_fr": "Princesse Mononoké",
+    "title_en": "Princess Mononoke",
+    "year": 1997,
+    "director": "Hayao Miyazaki",
+    "genres": [
+      "Animation",
+      "Aventure"
+    ],
+    "runtime": "2h14",
+    "cast": "Yoji Matsuda, Yuriko Ishida",
+    "tagline": "Le destin du monde repose sur le courage d'un seul guerrier.",
+    "synopsis": "Un jeune prince maudit tente d'apaiser la guerre entre les dieux de la forêt et une cité industrielle.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BZTcyN2Y0MDYtMGI1NC00MWQ1LWFhZGMtN2U4NTcxZGYyNjljXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 41,
+    "title_fr": "Toy Story",
+    "title_en": "Toy Story",
+    "year": 1995,
+    "director": "John Lasseter",
+    "genres": [
+      "Animation",
+      "Famille"
+    ],
+    "runtime": "1h21",
+    "cast": "Tom Hanks, Tim Allen",
+    "tagline": "Vers l'infini et au-delà !",
+    "synopsis": "Un cow-boy en tissu voit sa place de jouet favori menacée par l'arrivée d'un ranger de l'espace high-tech.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BZTA3OWVjOWItNjE1NS00NzZiLWE1MjgtZDZhMWI1ZTlkNzYwXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 42,
+    "title_fr": "Ratatouille",
+    "title_en": "Ratatouille",
+    "year": 2007,
+    "director": "Brad Bird",
+    "genres": [
+      "Animation",
+      "Comédie"
+    ],
+    "runtime": "1h51",
+    "cast": "Patton Oswalt, Ian Holm, Lou Romano",
+    "tagline": "Tout le monde peut cuisiner.",
+    "synopsis": "Un petit rat doté d'un odorat exceptionnel s'associe à un commis maladroit dans un grand restaurant parisien.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMTMzODU0NTkxMF5BMl5BanBnXkFtZTcwMjQ4MzMzMw@@._V1_SX600.jpg"
+  },
+  {
+    "id": 43,
+    "title_fr": "Wall-E",
+    "title_en": "WALL-E",
+    "year": 2008,
+    "director": "Andrew Stanton",
+    "genres": [
+      "Animation",
+      "Science-Fiction"
+    ],
+    "runtime": "1h38",
+    "cast": "Ben Burtt, Elissa Knight",
+    "tagline": "Après 700 ans à faire ce pour quoi il a été conçu, il va découvrir ce pour quoi il est fait.",
+    "synopsis": "Un petit robot compacteur de déchets seul sur une Terre abandonnée tombe amoureux d'une sonde futuriste.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMjExMTg5OTU0NF5BMl5BanBnXkFtZTcwMjMxMzMzMw@@._V1_SX600.jpg"
+  },
+  {
+    "id": 44,
+    "title_fr": "Là-haut",
+    "title_en": "Up",
+    "year": 2009,
+    "director": "Pete Docter",
+    "genres": [
+      "Animation",
+      "Aventure"
+    ],
+    "runtime": "1h36",
+    "cast": "Edward Asner, Jordan Nagai",
+    "tagline": "L'aventure est là-bas !",
+    "synopsis": "Un vieil homme accroche des milliers de ballons à sa maison pour s'envoler vers l'Amérique du Sud avec un jeune scout.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNmI1ZTc5MWMtMDYyOS00ZDc2LTkzOTAtNjQ4NWIxNjYyNDgzXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 45,
+    "title_fr": "Vice-Versa",
+    "title_en": "Inside Out",
+    "year": 2015,
+    "director": "Pete Docter",
+    "genres": [
+      "Animation",
+      "Famille"
+    ],
+    "runtime": "1h35",
+    "cast": "Amy Poehler, Phyllis Smith, Bill Hader",
+    "tagline": "Faites connaissance avec les petites voix dans votre tête.",
+    "synopsis": "Cinq émotions dirigent le quartier général dans le cerveau d'une préadolescente qui vient de déménager.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BOTgxMDQwMDk0OF5BMl5BanBnXkFtZTgwNjU5OTg2NDE@._V1_SX600.jpg"
+  },
+  {
+    "id": 46,
+    "title_fr": "Coco",
+    "title_en": "Coco",
+    "year": 2017,
+    "director": "Lee Unkrich",
+    "genres": [
+      "Animation",
+      "Famille"
+    ],
+    "runtime": "1h45",
+    "cast": "Anthony Gonzalez, Gael García Bernal",
+    "tagline": "La célébration d'une vie.",
+    "synopsis": "Un jeune Mexicain passionné de guitare se retrouve propulsé au Pays des Morts pendant le Día de los Muertos.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMDIyM2E2NTAtMzlhNy00ZGUxLWI1NjgtZDY5MzhiMDc5NGU3XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 47,
+    "title_fr": "Le Roi Lion",
+    "title_en": "The Lion King",
+    "year": 1994,
+    "director": "Roger Allers & Rob Minkoff",
+    "genres": [
+      "Animation",
+      "Famille"
+    ],
+    "runtime": "1h28",
+    "cast": "Matthew Broderick, Jeremy Irons, James Earl Jones",
+    "tagline": "Hakuna Matata.",
+    "synopsis": "Un jeune lionceau exilé après la trahison de son oncle doit retrouver le courage de reprendre son trône dans la savane.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BZGRiZDZhZjItM2M3ZC00Y2IyLTk3Y2MtMWY5YjliNDFkZTJlXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 48,
+    "title_fr": "Shrek",
+    "title_en": "Shrek",
+    "year": 2001,
+    "director": "Andrew Adamson & Vicky Jenson",
+    "genres": [
+      "Animation",
+      "Comédie"
+    ],
+    "runtime": "1h30",
+    "cast": "Mike Myers, Eddie Murphy, Cameron Diaz",
+    "tagline": "Le plus grand conte de fées jamais raconté.",
+    "synopsis": "Un ogre grincheux part délivrer une princesse gardée par un dragon avec un âne bavard pour récupérer son marais.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BN2FkMTRkNTUtYTI0NC00ZjI4LWI5MzUtMDFmOGY0NmU2OGY1XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 49,
+    "title_fr": "Dragons",
+    "title_en": "How to Train Your Dragon",
+    "year": 2010,
+    "director": "Dean DeBlois & Chris Sanders",
+    "genres": [
+      "Animation",
+      "Aventure"
+    ],
+    "runtime": "1h38",
+    "cast": "Jay Baruchel, Gerard Butler, America Ferrera",
+    "tagline": "Une aventure pour changer deux mondes.",
+    "synopsis": "Un jeune Viking maladroit se lie d'amitié avec un reptile ailé noir rarissime blessé à la queue.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMjA5NDQyMjc2NF5BMl5BanBnXkFtZTcwMjg5ODcyMw@@._V1_SX600.jpg"
+  },
+  {
+    "id": 50,
+    "title_fr": "Kung Fu Panda",
+    "title_en": "Kung Fu Panda",
+    "year": 2008,
+    "director": "Mark Osborne & John Stevenson",
+    "genres": [
+      "Animation",
+      "Comédie"
+    ],
+    "runtime": "1h32",
+    "cast": "Jack Black, Dustin Hoffman, Angelina Jolie",
+    "tagline": "Préparez-vous à l'incroyable.",
+    "synopsis": "Un panda maladroit qui rêve d'arts martiaux est désigné par surprise comme le légendaire Guerrier Dragon.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BZDU5MDNiMGItYjVmZi00NDUxLTg2OTktNGE0NzNlNzM4NzgyXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 51,
+    "title_fr": "Cars",
+    "title_en": "Cars",
+    "year": 2006,
+    "director": "John Lasseter",
+    "genres": [
+      "Animation",
+      "Famille"
+    ],
+    "runtime": "1h57",
+    "cast": "Owen Wilson, Paul Newman, Bonnie Hunt",
+    "tagline": "Flash McQueen, rapide comme l'éclair.",
+    "synopsis": "Une voiture de course prétentieuse se retrouve coincée dans une petite ville oubliée le long de la Route 66.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMTg5NzY0MzA2MV5BMl5BanBnXkFtZTYwNDc3NTc2._V1_SX600.jpg"
+  },
+  {
+    "id": 52,
+    "title_fr": "Les Indestructibles",
+    "title_en": "The Incredibles",
+    "year": 2004,
+    "director": "Brad Bird",
+    "genres": [
+      "Animation",
+      "Action"
+    ],
+    "runtime": "1h55",
+    "cast": "Craig T. Nelson, Holly Hunter, Samuel L. Jackson",
+    "tagline": "Pas de cape !",
+    "synopsis": "Une famille de super-héros contraints à une vie banale doit reprendre du service face à un méchant rancunier.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMTY5OTU0OTc2NV5BMl5BanBnXkFtZTcwMzU4MDcyMQ@@._V1_SX600.jpg"
+  },
+  {
+    "id": 53,
+    "title_fr": "Deadpool",
+    "title_en": "Deadpool",
+    "year": 2016,
+    "director": "Tim Miller",
+    "genres": [
+      "Action",
+      "Comédie"
+    ],
+    "runtime": "1h48",
+    "cast": "Ryan Reynolds, Morena Baccarin, Ed Skrein",
+    "tagline": "Un grand pouvoir implique une grande irresponsabilité.",
+    "synopsis": "Un mercenaire grande gueule doté d'un pouvoir de régénération traque l'homme qui l'a défiguré.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNzY3ZWU5NGQtOTViNC00ZWVmLTliNjAtNzViNzlkZWQ4YzQ4XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 54,
+    "title_fr": "John Wick",
+    "title_en": "John Wick",
+    "year": 2014,
+    "director": "Chad Stahelski",
+    "genres": [
+      "Action",
+      "Thriller"
+    ],
+    "runtime": "1h41",
+    "cast": "Keanu Reeves, Michael Nyqvist, Alfie Allen",
+    "tagline": "Ne le mettez pas en colère.",
+    "synopsis": "Un ancien tueur à gages légendaire sort de sa retraite après que des voyous ont volé sa voiture et tué son chiot.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMTU2NjA1ODgzMF5BMl5BanBnXkFtZTgwMTM2MTI4MjE@._V1_SX600.jpg"
+  },
+  {
+    "id": 55,
+    "title_fr": "Mad Max : Fury Road",
+    "title_en": "Mad Max: Fury Road",
+    "year": 2015,
+    "director": "George Miller",
+    "genres": [
+      "Action",
+      "Science-Fiction"
+    ],
+    "runtime": "2h00",
+    "cast": "Tom Hardy, Charlize Theron, Nicholas Hoult",
+    "tagline": "Quel beau jour !",
+    "synopsis": "Dans un désert post-apocalyptique, une guerrière fuit un tyran à bord d'un camion blindé poursuivi par une horde.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BZDRkODJhOTgtOTc1OC00NTgzLTk4NjItNDgxZDY4YjlmNDY2XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 56,
+    "title_fr": "Top Gun : Maverick",
+    "title_en": "Top Gun: Maverick",
+    "year": 2022,
+    "director": "Joseph Kosinski",
+    "genres": [
+      "Action",
+      "Drame"
+    ],
+    "runtime": "2h10",
+    "cast": "Tom Cruise, Miles Teller, Jennifer Connelly",
+    "tagline": "Sens le besoin de vitesse.",
+    "synopsis": "Après trente ans de service, un pilote d'élite revient former de jeunes recrues pour une mission aérienne quasi impossible.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMDBkZDNjMWEtOTdmMi00NmExLTg5MmMtNTFlYTJlNWY5YTdmXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 57,
+    "title_fr": "Blade Runner 2049",
+    "title_en": "Blade Runner 2049",
+    "year": 2017,
+    "director": "Denis Villeneuve",
+    "genres": [
+      "Science-Fiction",
+      "Mystère"
+    ],
+    "runtime": "2h44",
+    "cast": "Ryan Gosling, Harrison Ford, Ana de Armas",
+    "tagline": "Le futur est enfin là.",
+    "synopsis": "Un officier réplicant découvre un secret enfoui qui le mène sur les traces d'un ancien chasseur disparu depuis trente ans.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNzA1Njg4NzYxOV5BMl5BanBnXkFtZTgwODk5NjU3MzI@._V1_SX600.jpg"
+  },
+  {
+    "id": 58,
+    "title_fr": "The Batman",
+    "title_en": "The Batman",
+    "year": 2022,
+    "director": "Matt Reeves",
+    "genres": [
+      "Action",
+      "Crime"
+    ],
+    "runtime": "2h56",
+    "cast": "Robert Pattinson, Zoë Kravitz, Paul Dano",
+    "tagline": "La vengeance.",
+    "synopsis": "Dans sa deuxième année de lutte contre le crime, un détective masqué traque un tueur obsédé par les énigmes.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMmU5NGJlMzAtMGNmOC00YjJjLTgyMzUtNjAyYmE4Njg5YWMyXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 59,
+    "title_fr": "The Truman Show",
+    "title_en": "The Truman Show",
+    "year": 1998,
+    "director": "Peter Weir",
+    "genres": [
+      "Drame",
+      "Comédie"
+    ],
+    "runtime": "1h43",
+    "cast": "Jim Carrey, Laura Linney, Ed Harris",
+    "tagline": "En direct. Sans le savoir.",
+    "synopsis": "Un homme ordinaire commence à soupçonner que toute sa vie est filmée en secret comme une émission de télévision.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNzA3ZjZlNzYtMTdjMy00NjMzLTk5ZGYtMTkyYzNiOGM1YmM3XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 60,
+    "title_fr": "Whiplash",
+    "title_en": "Whiplash",
+    "year": 2014,
+    "director": "Damien Chazelle",
+    "genres": [
+      "Drame",
+      "Musique"
+    ],
+    "runtime": "1h46",
+    "cast": "Miles Teller, J.K. Simmons",
+    "tagline": "Pas tout à fait dans mon tempo.",
+    "synopsis": "Un jeune batteur de jazz ambitieux affronte les méthodes tyranniques d'un chef d'orchestre perfectionniste.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMDFjOWFkYzktYzhhMC00NmYyLTkwY2EtYjViMDhmNzg0OGFkXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 61,
+    "title_fr": "La La Land",
+    "title_en": "La La Land",
+    "year": 2016,
+    "director": "Damien Chazelle",
+    "genres": [
+      "Musical",
+      "Romance"
+    ],
+    "runtime": "2h08",
+    "cast": "Ryan Gosling, Emma Stone",
+    "tagline": "À tous les fous qui rêvent.",
+    "synopsis": "Une actrice débutante et un pianiste de jazz passionné poursuivent leurs rêves artistiques à Los Angeles.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMDllYjliOTUtMDJjZC00ODIzLWJmNGMtOWI2NzQxMjA2NzdlXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 62,
+    "title_fr": "Le Prestige",
+    "title_en": "The Prestige",
+    "year": 2006,
+    "director": "Christopher Nolan",
+    "genres": [
+      "Thriller",
+      "Mystère"
+    ],
+    "runtime": "2h10",
+    "cast": "Hugh Jackman, Christian Bale, Scarlett Johansson",
+    "tagline": "Regardez-vous attentivement ?",
+    "synopsis": "Dans le Londres victorien, deux magiciens rivaux deviennent obsédés par la création de l'illusion ultime.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BZWU0NWZhYzMtZmNlYy00MjA1LTgyZWEtYmNjNzdjYmRkOTkzXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 63,
+    "title_fr": "Ready Player One",
+    "title_en": "Ready Player One",
+    "year": 2018,
+    "director": "Steven Spielberg",
+    "genres": [
+      "Science-Fiction",
+      "Aventure"
+    ],
+    "runtime": "2h20",
+    "cast": "Tye Sheridan, Olivia Cooke, Ben Mendelsohn",
+    "tagline": "Une meilleure réalité vous attend.",
+    "synopsis": "En 2045, un ado participe à une chasse au trésor géante dans un monde virtuel rempli de références pop culture.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNzVkMTgzODQtMWIwZC00NzE4LTgzZjYtMzAwM2I5OGZhNjE4XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 64,
+    "title_fr": "Hunger Games",
+    "title_en": "The Hunger Games",
+    "year": 2012,
+    "director": "Gary Ross",
+    "genres": [
+      "Science-Fiction",
+      "Aventure"
+    ],
+    "runtime": "2h22",
+    "cast": "Jennifer Lawrence, Josh Hutcherson, Liam Hemsworth",
+    "tagline": "Puisse le sort vous être favorable.",
+    "synopsis": "Une jeune archère se porte volontaire à la place de sa sœur pour un tournoi télévisé mortel entre douze districts.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMWI1OGM4YjQtNmIxNi00YmE2LWJkNTAtY2Q0YjU4NTI5NWQyXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 65,
+    "title_fr": "Le Labyrinthe",
+    "title_en": "The Maze Runner",
+    "year": 2014,
+    "director": "Wes Ball",
+    "genres": [
+      "Science-Fiction",
+      "Action"
+    ],
+    "runtime": "1h53",
+    "cast": "Dylan O'Brien, Kaya Scodelario, Thomas Brodie-Sangster",
+    "tagline": "Cours ou meurs.",
+    "synopsis": "Un adolescent amnésique se réveille au milieu d'une clairière entourée de murs géants mouvants.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMjUyNTA3MTAyM15BMl5BanBnXkFtZTgwOTEyMTkyMjE@._V1_SX600.jpg"
+  },
+  {
+    "id": 66,
+    "title_fr": "Super Mario Bros. le film",
+    "title_en": "The Super Mario Bros. Movie",
+    "year": 2023,
+    "director": "Aaron Horvath & Michael Jelenic",
+    "genres": [
+      "Animation",
+      "Aventure"
+    ],
+    "runtime": "1h32",
+    "cast": "Chris Pratt, Anya Taylor-Joy, Jack Black",
+    "tagline": "Here we go!",
+    "synopsis": "Deux frères plombiers de Brooklyn sont aspirés par un tuyau vert vers un royaume rempli de champignons et de tortues.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BOWFmNmY2YjAtZTgyNy00MjBmLWI1YWMtMjFjZjkxYjYyOTVmXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 67,
+    "title_fr": "Barbie",
+    "title_en": "Barbie",
+    "year": 2023,
+    "director": "Greta Gerwig",
+    "genres": [
+      "Comédie",
+      "Aventure"
+    ],
+    "runtime": "1h54",
+    "cast": "Margot Robbie, Ryan Gosling, America Ferrera",
+    "tagline": "Elle est tout. Lui, c'est juste Ken.",
+    "synopsis": "Une poupée parfaite quitte son monde rose pastel pour le monde réel après avoir commencé à avoir des pensées existentielles.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BYjI3NDU0ZGYtYjA2YS00Y2RlLTgwZDAtYTE2YTM5ZjE1M2JlXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 68,
+    "title_fr": "Get Out",
+    "title_en": "Get Out",
+    "year": 2017,
+    "director": "Jordan Peele",
+    "genres": [
+      "Horreur",
+      "Thriller"
+    ],
+    "runtime": "1h44",
+    "cast": "Daniel Kaluuya, Allison Williams, Bradley Whitford",
+    "tagline": "Ce n'est pas parce que vous êtes invité que vous êtes le bienvenu.",
+    "synopsis": "Un jeune photographe passe un week-end chez la famille de sa petite amie où l'accueil devient vite inquiétant.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMjUxMDQwNjcyNl5BMl5BanBnXkFtZTgwNzcwMzc0MTI@._V1_SX600.jpg"
+  },
+  {
+    "id": 69,
+    "title_fr": "À couteaux tirés",
+    "title_en": "Knives Out",
+    "year": 2019,
+    "director": "Rian Johnson",
+    "genres": [
+      "Mystère",
+      "Comédie"
+    ],
+    "runtime": "2h10",
+    "cast": "Daniel Craig, Ana de Armas, Chris Evans",
+    "tagline": "Tout le monde a un mobile.",
+    "synopsis": "Un détective excentrique enquête sur la mort d'un célèbre romancier au milieu de sa famille cupide.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BZDU5ZTRkYmItZjg0Mi00ZTQwLThjMWItNWM3MTMxMzVjZmVjXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 70,
+    "title_fr": "Insaisissables",
+    "title_en": "Now You See Me",
+    "year": 2013,
+    "director": "Louis Leterrier",
+    "genres": [
+      "Thriller",
+      "Crime"
+    ],
+    "runtime": "1h55",
+    "cast": "Jesse Eisenberg, Mark Ruffalo, Woody Harrelson",
+    "tagline": "Plus vous regardez de près, moins vous voyez.",
+    "synopsis": "Quatre illusionnistes réalisent des braquages spectaculaires en direct sur scène devant le FBI médusé.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMTY0NDY3MDMxN15BMl5BanBnXkFtZTcwOTM5NzMzOQ@@._V1_SX600.jpg"
+  },
+  {
+    "id": 71,
+    "title_fr": "Cars 2",
+    "title_en": "Cars 2",
+    "year": 2011,
+    "director": "John Lasseter",
+    "genres": [
+      "Animation",
+      "Aventure"
+    ],
+    "runtime": "1h46",
+    "cast": "Owen Wilson, Larry the Cable Guy, Michael Caine",
+    "tagline": "En route pour le Grand Prix Mondial.",
+    "synopsis": "Une dépanneuse gaffeuse est prise par erreur pour un espion international pendant une course mondiale.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMTUzNTc3MTU3M15BMl5BanBnXkFtZTcwMzIxNTc3NA@@._V1_SX600.jpg"
+  },
+  {
+    "id": 72,
+    "title_fr": "Fast & Furious",
+    "title_en": "The Fast and the Furious",
+    "year": 2001,
+    "director": "Rob Cohen",
+    "genres": [
+      "Action",
+      "Crime"
+    ],
+    "runtime": "1h46",
+    "cast": "Vin Diesel, Paul Walker, Michelle Rodriguez",
+    "tagline": "La famille avant tout.",
+    "synopsis": "Un policier infiltré plonge dans le milieu des courses de rue clandestines de Los Angeles.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BZGRiMDE1NTMtMThmZS00YjE4LWI1ODQtNjRkZGZlOTg2MGE1XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 73,
+    "title_fr": "Very Bad Trip",
+    "title_en": "The Hangover",
+    "year": 2009,
+    "director": "Todd Phillips",
+    "genres": [
+      "Comédie"
+    ],
+    "runtime": "1h40",
+    "cast": "Bradley Cooper, Ed Helms, Zach Galifianakis",
+    "tagline": "Certains types ne devraient jamais aller à Vegas.",
+    "synopsis": "Trois amis se réveillent sans aucun souvenir après un enterrement de vie de garçon, avec un tigre et sans le marié.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNDI2MzBhNzgtOWYyOS00NDM2LWE0OGYtOGQ0M2FjMTI2NTllXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 74,
+    "title_fr": "Project X",
+    "title_en": "Project X",
+    "year": 2012,
+    "director": "Nima Nourizadeh",
+    "genres": [
+      "Comédie"
+    ],
+    "runtime": "1h28",
+    "cast": "Thomas Mann, Oliver Cooper, Jonathan Daniel Brown",
+    "tagline": "Une fête que personne n'oubliera.",
+    "synopsis": "Trois lycéens peu populaires organisent une soirée d'anniversaire qui dégénère totalement hors de contrôle.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMTc1MTk0Njg4OF5BMl5BanBnXkFtZTcwODc0ODkyNw@@._V1_SX600.jpg"
+  },
+  {
+    "id": 75,
+    "title_fr": "Baby Driver",
+    "title_en": "Baby Driver",
+    "year": 2017,
+    "director": "Edgar Wright",
+    "genres": [
+      "Action",
+      "Crime"
+    ],
+    "runtime": "1h53",
+    "cast": "Ansel Elgort, Lily James, Jamie Foxx",
+    "tagline": "Tout ce dont il a besoin, c'est d'un bon son.",
+    "synopsis": "Un jeune chauffeur de braqueurs atteint d'acouphènes conduit au rythme parfait de sa playlist.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BMjM3MjQ1MzkxNl5BMl5BanBnXkFtZTgwODk1ODgyMjI@._V1_SX600.jpg"
+  },
+  {
+    "id": 76,
+    "title_fr": "Drive",
+    "title_en": "Drive",
+    "year": 2011,
+    "director": "Nicolas Winding Refn",
+    "genres": [
+      "Crime",
+      "Drame"
+    ],
+    "runtime": "1h40",
+    "cast": "Ryan Gosling, Carey Mulligan, Bryan Cranston",
+    "tagline": "There are no clean getaways.",
+    "synopsis": "Un cascadeur silencieux portant un blouson au scorpion aide sa voisine et s'attire les foudres de la pègre.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BYTFmNTFlOTAtNzEyNi00MWU2LTg3MGEtYjA2NWY3MDliNjlkXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 77,
+    "title_fr": "Scarface",
+    "title_en": "Scarface",
+    "year": 1983,
+    "director": "Brian De Palma",
+    "genres": [
+      "Crime",
+      "Drame"
+    ],
+    "runtime": "2h50",
+    "cast": "Al Pacino, Michelle Pfeiffer, Steven Bauer",
+    "tagline": "Le monde est à toi.",
+    "synopsis": "Un réfugié cubain ambitieux gravit brutalement les échelons du trafic de drogue à Miami dans les années 80.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNDUzYjY0NmUtMDM4OS00Y2Q5LWJiODYtNTk0ZTk0YjZhMTg1XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 78,
+    "title_fr": "Le Silence des agneaux",
+    "title_en": "The Silence of the Lambs",
+    "year": 1991,
+    "director": "Jonathan Demme",
+    "genres": [
+      "Thriller",
+      "Crime"
+    ],
+    "runtime": "1h58",
+    "cast": "Jodie Foster, Anthony Hopkins",
+    "tagline": "Pour attraper un tueur, elle doit parler à un monstre.",
+    "synopsis": "Une jeune recrue du FBI interroge un brillant psychiatre cannibale emprisonné pour arrêter un autre tueur.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNDdhOGJhYzctYzYwZC00YmI2LWI0MjctYjg4ODdlMDExYjBlXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 79,
+    "title_fr": "Alien, le huitième passager",
+    "title_en": "Alien",
+    "year": 1979,
+    "director": "Ridley Scott",
+    "genres": [
+      "Science-Fiction",
+      "Horreur"
+    ],
+    "runtime": "1h57",
+    "cast": "Sigourney Weaver, Tom Skerritt, John Hurt",
+    "tagline": "Dans l'espace, personne ne vous entendra crier.",
+    "synopsis": "L'équipage d'un cargo spatial embarque par erreur un organisme extraterrestre mortel à bord du Nostromo.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BN2NhMDk2MmEtZDQzOC00MmY5LThhYzAtMDdjZGFjOGZjMjdjXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 80,
+    "title_fr": "Terminator 2 : Le Jugement dernier",
+    "title_en": "Terminator 2: Judgment Day",
+    "year": 1991,
+    "director": "James Cameron",
+    "genres": [
+      "Action",
+      "Science-Fiction"
+    ],
+    "runtime": "2h17",
+    "cast": "Arnold Schwarzenegger, Linda Hamilton, Edward Furlong",
+    "tagline": "Hasta la vista, baby.",
+    "synopsis": "Un cyborg reprogrammé est envoyé du futur pour protéger un adolescent traqué par un assassin en métal liquide.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNGMyMGNkMDUtMjc2Ni00NWFlLTgyODEtZTY2MzBiZTg0OWZiXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 81,
+    "title_fr": "Le Cinquième Élément",
+    "title_en": "The Fifth Element",
+    "year": 1997,
+    "director": "Luc Besson",
+    "genres": [
+      "Science-Fiction",
+      "Action"
+    ],
+    "runtime": "2h06",
+    "cast": "Bruce Willis, Milla Jovovich, Gary Oldman",
+    "tagline": "Multipass !",
+    "synopsis": "Au XXIIIe siècle, un chauffeur de taxi volant aide une mystérieuse jeune femme aux cheveux orange à sauver la Terre.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BODU4ZTE5MWYtNmY2MC00NDkyLTk0NDgtNTk5YjgzMzc4NmQwXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 82,
+    "title_fr": "Léon",
+    "title_en": "Léon: The Professional",
+    "year": 1994,
+    "director": "Luc Besson",
+    "genres": [
+      "Action",
+      "Drame"
+    ],
+    "runtime": "1h50",
+    "cast": "Jean Reno, Natalie Portman, Gary Oldman",
+    "tagline": "Pas de femmes, pas d'enfants.",
+    "synopsis": "Un tueur à gages solitaire de New York recueille sa jeune voisine de 12 ans après le meurtre de sa famille.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNGRkYTNhOWQtYmI0Ni00MjZhLWJmMzAtMTA2Mjg4NGNiNDU0XkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 83,
+    "title_fr": "Sonic, le film",
+    "title_en": "Sonic the Hedgehog",
+    "year": 2020,
+    "director": "Jeff Fowler",
+    "genres": [
+      "Aventure",
+      "Comédie"
+    ],
+    "runtime": "1h39",
+    "cast": "Ben Schwartz, Jim Carrey, James Marsden",
+    "tagline": "Gotta go fast!",
+    "synopsis": "Un hérisson bleu supersonique venu d'une autre planète fait équipe avec un shérif face à un savant fou moustachu.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BYTg2Yjc5MzItNzVmMi00MTllLWI2MDQtOTYyOWNjYWIxNzEzXkEyXkFqcGc@._V1_SX600.jpg"
+  },
+  {
+    "id": 84,
+    "title_fr": "Five Nights at Freddy's",
+    "title_en": "Five Nights at Freddy's",
+    "year": 2023,
+    "director": "Emma Tammi",
+    "genres": [
+      "Horreur",
+      "Mystère"
+    ],
+    "runtime": "1h49",
+    "cast": "Josh Hutcherson, Elizabeth Lail, Matthew Lillard",
+    "tagline": "Pourrez-vous survivre cinq nuits ?",
+    "synopsis": "Un gardien de nuit en difficulté accepte un poste dans une pizzeria abandonnée peuplée d'animatroniques vivants.",
+    "poster_url": "https://m.media-amazon.com/images/M/MV5BNzFkMDE2ZmEtOWMwNy00MWM2LThlNjMtZWQzNWY5MTJjZjcxXkEyXkFqcGc@._V1_SX600.jpg"
+  }
+]

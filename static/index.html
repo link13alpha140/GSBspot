@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GSBspot — Mini-jeux Multijoueurs</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div id="toast-container"></div>
+
+  <!-- HOME / HUB VIEW -->
+  <main id="home-view" class="home-wrap">
+    <header class="brand-header">
+      <div class="brand-badge">MULTIJOUEUR • TEMPS RÉEL</div>
+      <h1 class="brand-title">GSB<span>spot</span></h1>
+      <p class="brand-sub">Crée une room, envoie le code à tes potes et montre qui gère vraiment en géo et en ciné.</p>
+    </header>
+
+    <section class="card profile-card">
+      <div class="profile-row">
+        <div class="input-group">
+          <label for="player-name">Ton pseudo</label>
+          <input id="player-name" type="text" maxlength="20" placeholder="Ex: Aramis, Lucas…" autocomplete="off" />
+        </div>
+        <div class="avatar-picker-wrap">
+          <label>Avatar</label>
+          <div id="avatar-picker" class="avatar-picker"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="games-grid">
+      <article class="game-card selected" data-game="borderspot" id="card-borderspot">
+        <div class="game-card-top">
+          <span class="game-icon">🌍</span>
+          <span class="game-tag tag-cyan">VITESSE & GÉO</span>
+        </div>
+        <h2>Borderspot</h2>
+        <p>Relie le pays de départ à l'arrivée frontière par frontière. Le plus rapide gagne, chaque erreur retire <strong>-150 pts</strong> !</p>
+      </article>
+
+      <article class="game-card" data-game="moviespot" id="card-moviespot">
+        <div class="game-card-top">
+          <span class="game-icon">🎬</span>
+          <span class="game-tag tag-pink">CINÉMA & INDICES</span>
+        </div>
+        <h2>Moviespot</h2>
+        <p>Devine le film à partir de son affiche floutée et d'indices progressifs. Le premier qui trouve avec le moins d'essais rafle la mise !</p>
+      </article>
+    </section>
+
+    <section class="actions-grid">
+      <div class="card action-box">
+        <h3>Créer une room</h3>
+        <p class="muted">Lance une salle privée pour jouer à 2 ou jusqu'à 12 joueurs (ou en solo).</p>
+        <button id="btn-create-room" class="btn btn-primary btn-lg">🚀 Créer la room</button>
+      </div>
+
+      <div class="card action-box">
+        <h3>Rejoindre une room</h3>
+        <p class="muted">Entre le code à 4 lettres donné par ton pote.</p>
+        <div class="join-row">
+          <input id="join-code" type="text" maxlength="6" placeholder="CODE (ex: K7XP)" autocomplete="off" />
+          <button id="btn-join-room" class="btn btn-secondary">Rejoindre</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ROOM VIEW -->
+  <main id="room-view" class="room-wrap hidden">
+    <header class="room-topbar">
+      <div class="topbar-left">
+        <button id="btn-leave" class="btn-ghost" title="Retour accueil">← GSB<span>spot</span></button>
+        <div class="room-code-pill" id="btn-copy-invite" title="Copier le lien d'invitation">
+          <span class="muted-xs">ROOM</span>
+          <strong id="room-code-display">----</strong>
+          <span class="copy-tag">📋 Copier le lien</span>
+        </div>
+      </div>
+
+      <div class="topbar-center" id="game-switcher">
+        <button class="mode-pill" data-switch="borderspot">🌍 Borderspot</button>
+        <button class="mode-pill" data-switch="moviespot">🎬 Moviespot</button>
+      </div>
+
+      <div class="topbar-right">
+        <span id="streak-badge" class="streak-pill" title="Ta série Borderspot">🔥 0</span>
+        <span id="round-badge" class="round-pill">Salon</span>
+        <span id="timer-badge" class="timer-pill hidden">⏱ 00:00</span>
+      </div>
+    </header>
+
+    <div id="countdown-banner" class="countdown-banner hidden">
+      ⚡ Un joueur a trouvé ! Fin de la manche dans <strong id="countdown-sec">20</strong>s…
+    </div>
+
+    <div class="room-layout">
+      <!-- MAIN GAME STAGE -->
+      <section class="game-stage">
+        <!-- LOBBY PANEL -->
+        <div id="lobby-panel" class="card lobby-panel">
+          <div id="lobby-game-icon" class="lobby-big-icon">🌍</div>
+          <h2 id="lobby-title">Borderspot</h2>
+          <p id="lobby-desc" class="muted">Partage le code ou le lien de la room à ton pote, puis lance la partie dès que vous êtes prêts !</p>
+          <div id="difficulty-picker" class="difficulty-picker">
+            <button class="diff-pill" data-diff="easy">Facile (1–2)</button>
+            <button class="diff-pill active" data-diff="medium">Moyen (3)</button>
+            <button class="diff-pill" data-diff="hard">Difficile (4–5)</button>
+            <button class="diff-pill" data-diff="expert">Expert (6–7)</button>
+            <button class="diff-pill" data-diff="impossible">Impossible (8+)</button>
+          </div>
+          <div class="lobby-actions">
+            <button id="btn-start-game" class="btn btn-primary btn-lg">▶ Lancer la manche</button>
+            <button id="btn-copy-link-lobby" class="btn btn-secondary">📋 Copier le lien d'invitation</button>
+          </div>
+          <p id="lobby-wait-hint" class="muted-sm hidden">En attente que l'hôte lance la partie…</p>
+        </div>
+
+        <!-- BORDERSPOT ARENA -->
+        <div id="borderspot-panel" class="arena hidden">
+          <div class="border-header card">
+            <div class="endpoint start-point">
+              <span class="endpoint-label">DÉPART</span>
+              <strong id="bs-start">🇫🇷 France</strong>
+            </div>
+            <div class="route-arrow">
+              <span id="bs-optimal-badge" class="optimal-badge">Optimal : ? pays</span>
+              <div class="arrow-line">━━━▶</div>
+              <span id="bs-errors-badge" class="errors-badge">Erreurs : 0</span>
+            </div>
+            <div class="endpoint end-point">
+              <span class="endpoint-label">ARRIVÉE</span>
+              <strong id="bs-end">🇬🇷 Grèce</strong>
+            </div>
+          </div>
+
+          <div class="map-card card">
+            <div id="map-tooltip" class="map-tooltip hidden"></div>
+            <div class="map-zoom-controls">
+              <button id="btn-zoom-in" class="zoom-btn" title="Zoomer">+</button>
+              <button id="btn-zoom-out" class="zoom-btn" title="Dézoomer">−</button>
+              <button id="btn-zoom-reset" class="zoom-btn" title="Recentrer">⌖</button>
+            </div>
+            <svg id="world-svg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="map-legend">
+              <span><i class="dot dot-endpoint"></i>Départ / Arrivée</span>
+              <span><i class="dot dot-tick"></i>✓ Optimal</span>
+              <span><i class="dot dot-wave"></i>~ Détour</span>
+              <span><i class="dot dot-cross"></i>✕ Hors-route</span>
+              <span><i class="dot dot-blue"></i>Route la plus courte</span>
+            </div>
+          </div>
+
+          <div class="card guess-panel" id="bs-controls">
+            <div class="autocomplete-wrap">
+              <input id="bs-input" type="text" placeholder="Nomme n'importe quel pays sur le trajet (FR/EN) ou clique sur la carte…" autocomplete="off" />
+              <div id="bs-dropdown" class="autocomplete-dropdown hidden"></div>
+            </div>
+            <button id="bs-submit" class="btn btn-primary">Valider</button>
+            <button id="bs-giveup" class="btn btn-danger-outline" title="Abandonner cette manche">🏳️ Abandon</button>
+          </div>
+
+          <div class="card path-trail-card">
+            <div class="trail-title" id="bs-trail-header">Tes propositions</div>
+            <div id="bs-trail" class="chips-row"></div>
+          </div>
+        </div>
+
+        <!-- MOVIESPOT ARENA -->
+        <div id="moviespot-panel" class="arena hidden">
+          <div class="movie-grid">
+            <div class="card poster-card">
+              <div class="poster-stage-badge" id="ms-stage-badge">Indice 1 / 6</div>
+              <img id="ms-poster" class="movie-poster" alt="Affiche du film à deviner" />
+              <div id="ms-answer-overlay" class="answer-reveal hidden">
+                <h3 id="ms-answer-title"></h3>
+                <p id="ms-answer-meta" class="muted-sm"></p>
+              </div>
+            </div>
+
+            <div class="movie-right">
+              <div class="card clues-card">
+                <div class="clues-top">
+                  <h3>Indices débloqués</h3>
+                  <div id="ms-attempt-dots" class="attempt-dots"></div>
+                </div>
+                <div id="ms-clues-list" class="clues-list"></div>
+              </div>
+
+              <div class="card guess-panel" id="ms-controls">
+                <div class="autocomplete-wrap">
+                  <input id="ms-input" type="text" placeholder="Tape le titre du film (FR ou EN)…" autocomplete="off" />
+                  <div id="ms-dropdown" class="autocomplete-dropdown hidden"></div>
+                </div>
+                <button id="ms-submit" class="btn btn-primary">Deviner</button>
+              </div>
+
+              <div class="movie-extra-actions" id="ms-extra-actions">
+                <button id="ms-skip" class="btn btn-secondary">⏭️ Indice suivant (-1 essai)</button>
+                <button id="ms-giveup" class="btn btn-danger-outline">🏳️ Abandonner</button>
+              </div>
+
+              <div class="card attempts-card">
+                <div class="trail-title">Tes essais</div>
+                <div id="ms-attempts-list" class="attempts-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROUND OVER BAR -->
+        <div id="round-over-bar" class="card round-over-bar hidden">
+          <div>
+            <h3 id="round-over-title">Manche terminée !</h3>
+            <p id="round-over-sub" class="muted-sm"></p>
+          </div>
+          <div class="round-over-actions">
+            <button id="btn-next-round" class="btn btn-primary">🔄 Manche suivante / Relancer</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVE LEADERBOARD SIDEBAR -->
+      <aside class="card leaderboard-card">
+        <div class="leaderboard-head">
+          <h3>🏆 Classement</h3>
+          <button id="btn-reset-scores" class="btn-xs hidden" title="Réinitialiser les scores">Reset</button>
+        </div>
+        <div id="players-list" class="players-list"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
