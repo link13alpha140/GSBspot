@@ -56,6 +56,7 @@ async function init() {
   mvPlayer = new MoviespotPlayer({
     hostId: "mv-yt-host",
     screenEl: $("mv-screen"),
+    shieldEl: $("mv-shield"),
     curtainEl: $("mv-curtain"),
     curtainTextEl: $("mv-curtain-text"),
     curtainBtnEl: $("mv-curtain-btn"),

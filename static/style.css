@@ -611,11 +611,11 @@ input[type="text"]:focus { border-color: var(--accent); }
 }
 .mv-yt-crop {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: -72px;
-  height: calc(100% + 144px);
+  inset: 0;
+  transform: scale(1.26);
+  transform-origin: center center;
   pointer-events: none;
+  transition: transform 0.2s ease;
 }
 .mv-yt-crop iframe,
 .mv-yt-crop > div {
@@ -624,10 +624,21 @@ input[type="text"]:focus { border-color: var(--accent); }
   border: 0;
   display: block;
 }
+.mv-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: transparent;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
 .mv-screen.revealed .mv-yt-crop {
-  top: 0;
-  height: 100%;
+  transform: scale(1);
   pointer-events: auto;
+}
+.mv-screen.revealed .mv-shield {
+  display: none;
 }
 
 .mv-curtain {

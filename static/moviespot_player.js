@@ -1,9 +1,10 @@
-// Moviespot — Anti-spoiler YouTube IFrame trailer player (1s -> 3s -> 6s -> 10s)
+// Moviespot — Fast pre-buffered, anti-spoiler YouTube IFrame trailer player (1s -> 3s -> 6s -> 10s)
 
 class MoviespotPlayer {
   constructor(opts) {
     this.hostId = opts.hostId;
     this.screenEl = opts.screenEl;
+    this.shieldEl = opts.shieldEl;
     this.curtainEl = opts.curtainEl;
     this.curtainTextEl = opts.curtainTextEl;
     this.curtainBtnEl = opts.curtainBtnEl;
@@ -27,6 +28,11 @@ class MoviespotPlayer {
     this.allowedSec = 1;
     this.revealed = false;
 
+    this.isPrebuffering = false;
+    this.prebuffered = false;
+    this.prebufferTimer = 0;
+    this.rewindTimer = 0;
+
     this.isPlayingClip = false;
     this.awaitingPlayback = false;
     this.clipAnchorVideoTime = null;
@@ -40,6 +46,8 @@ class MoviespotPlayer {
     this.muted = localStorage.getItem("gsb_mv_muted") === "1";
 
     this._bindControls();
+    // Preload YouTube IFrame API immediately on page load so round 1 starts faster
+    this._ensureYouTubeApi();
   }
 
   _bindControls() {
@@ -49,6 +57,19 @@ class MoviespotPlayer {
     if (this.curtainBtnEl) {
       this.curtainBtnEl.onclick = () => this.togglePlay();
     }
+    if (this.shieldEl) {
+      this.shieldEl.onclick = () => this.togglePlay();
+      this.shieldEl.oncontextmenu = (e) => {
+        e.preventDefault();
+        return false;
+      };
+    }
+    if (this.curtainEl) {
+      this.curtainEl.oncontextmenu = (e) => {
+        e.preventDefault();
+        return false;
+      };
+    }
     if (this.volumeEl) {
       this.volumeEl.value = String(this.volume);
       this.volumeEl.oninput = () => {
@@ -56,7 +77,7 @@ class MoviespotPlayer {
         this.muted = this.volume === 0;
         localStorage.setItem("gsb_mv_vol", String(this.volume));
         localStorage.setItem("gsb_mv_muted", this.muted ? "1" : "0");
-        this._applyAudio();
+        if (!this.isPrebuffering) this._applyAudio();
         this._renderAudioUi();
       };
     }
@@ -64,7 +85,7 @@ class MoviespotPlayer {
       this.muteBtnEl.onclick = () => {
         this.muted = !this.muted;
         localStorage.setItem("gsb_mv_muted", this.muted ? "1" : "0");
-        this._applyAudio();
+        if (!this.isPrebuffering) this._applyAudio();
         this._renderAudioUi();
       };
     }
@@ -106,7 +127,7 @@ class MoviespotPlayer {
       videoId: this.videoId,
       playerVars: {
         autoplay: 0,
-        controls: 1,
+        controls: 0,
         modestbranding: 1,
         rel: 0,
         iv_load_policy: 3,
@@ -119,10 +140,10 @@ class MoviespotPlayer {
       events: {
         onReady: () => {
           this.playerReady = true;
-          this._applyAudio();
-          this._cueCurrentVideo();
           if (this.awaitingPlayback) {
             this._startPlaybackNow();
+          } else if (!this.revealed && this.videoId) {
+            this._prebufferCurrentVideo();
           }
         },
         onStateChange: (ev) => this._onStateChange(ev.data),
@@ -147,15 +168,24 @@ class MoviespotPlayer {
 
     if (isNewRound) {
       this._stopLoop();
+      clearTimeout(this.prebufferTimer);
+      clearTimeout(this.rewindTimer);
       this.isPlayingClip = false;
       this.awaitingPlayback = false;
+      this.isPrebuffering = false;
+      this.prebuffered = false;
       this.hasPlayedOnce = false;
       this.hadError = false;
       this.clipAnchorVideoTime = null;
       if (this.errorBoxEl) this.errorBoxEl.classList.add("hidden");
       this._setProgress(0);
+
       if (this.player && this.playerReady) {
-        this._cueCurrentVideo();
+        if (this.revealed) {
+          this._cueCurrentVideo();
+        } else {
+          this._prebufferCurrentVideo();
+        }
       } else if (this.apiReady) {
         this._createPlayerIfNeeded();
       }
@@ -165,8 +195,12 @@ class MoviespotPlayer {
 
     if (this.revealed) {
       this._stopLoop();
+      clearTimeout(this.prebufferTimer);
+      clearTimeout(this.rewindTimer);
+      this.isPrebuffering = false;
       this.isPlayingClip = false;
       this.awaitingPlayback = false;
+      this._applyAudio();
       this.screenEl?.classList.add("revealed");
       this.curtainEl?.classList.add("hidden");
     } else {
@@ -182,6 +216,9 @@ class MoviespotPlayer {
 
   stopAndHide() {
     this._stopLoop();
+    clearTimeout(this.prebufferTimer);
+    clearTimeout(this.rewindTimer);
+    this.isPrebuffering = false;
     this.isPlayingClip = false;
     this.awaitingPlayback = false;
     this.curtainEl?.classList.remove("open");
@@ -202,6 +239,41 @@ class MoviespotPlayer {
     } catch (_) {}
   }
 
+  _prebufferCurrentVideo() {
+    if (!this.player || !this.playerReady || !this.videoId || this.revealed) return;
+    clearTimeout(this.prebufferTimer);
+    clearTimeout(this.rewindTimer);
+    this.isPrebuffering = true;
+    this.prebuffered = false;
+    this.curtainEl?.classList.remove("open");
+    this._renderPlayUi();
+
+    try {
+      // Muted pre-buffer behind the opaque curtain so clicking Play starts instantaneously
+      this.player.mute();
+      this.player.loadVideoById({
+        videoId: this.videoId,
+        startSeconds: this.startSec,
+        suggestedQuality: "medium",
+      });
+    } catch (_) {
+      this.isPrebuffering = false;
+      this._cueCurrentVideo();
+      this._renderPlayUi();
+      return;
+    }
+
+    this.prebufferTimer = setTimeout(() => {
+      if (this.isPrebuffering) {
+        this.isPrebuffering = false;
+        try {
+          this.player.pauseVideo();
+        } catch (_) {}
+        this._renderPlayUi();
+      }
+    }, 3500);
+  }
+
   _applyAudio() {
     if (!this.player || !this.playerReady) return;
     try {
@@ -220,23 +292,31 @@ class MoviespotPlayer {
 
   _renderPlayUi() {
     if (this.revealed) return;
+    const secWord = `seconde${this.allowedSec > 1 ? "s" : ""}`;
     if (this.awaitingPlayback) {
       if (this.playBtnEl) this.playBtnEl.textContent = "Chargement…";
-      if (this.curtainTextEl) this.curtainTextEl.textContent = "Chargement de l'extrait…";
+      if (this.curtainTextEl) this.curtainTextEl.textContent = "Démarrage de l'extrait…";
+      if (this.curtainBtnLabelEl) this.curtainBtnLabelEl.textContent = "Chargement…";
     } else if (this.isPlayingClip) {
       if (this.playBtnEl) this.playBtnEl.textContent = "Arrêter";
     } else {
       const verb = this.hasPlayedOnce ? "Revoir" : "Lire";
       if (this.playBtnEl) this.playBtnEl.textContent = `${verb} (${this.allowedSec}s)`;
-      if (this.curtainTextEl) {
-        this.curtainTextEl.textContent = this.hasPlayedOnce
-          ? `Extrait de ${this.allowedSec}s terminé — clique pour revoir ou propose un film`
-          : `Indice disponible : ${this.allowedSec} seconde${this.allowedSec > 1 ? "s" : ""}`;
-      }
       if (this.curtainBtnLabelEl) {
         this.curtainBtnLabelEl.textContent = `${verb} l'extrait (${this.allowedSec}s)`;
       } else if (this.curtainBtnEl) {
         this.curtainBtnEl.textContent = `${verb} l'extrait (${this.allowedSec}s)`;
+      }
+      if (this.curtainTextEl) {
+        if (this.hasPlayedOnce) {
+          this.curtainTextEl.textContent = `Extrait de ${this.allowedSec}s terminé — clique pour revoir ou propose un film`;
+        } else if (this.isPrebuffering) {
+          this.curtainTextEl.textContent = `Préchargement de l'extrait (${this.allowedSec} ${secWord})…`;
+        } else if (this.prebuffered) {
+          this.curtainTextEl.textContent = `Extrait prêt — ${this.allowedSec} ${secWord}`;
+        } else {
+          this.curtainTextEl.textContent = `Indice disponible : ${this.allowedSec} ${secWord}`;
+        }
       }
     }
     if (!this.isPlayingClip) {
@@ -261,6 +341,24 @@ class MoviespotPlayer {
       this._finishClip(false);
       return;
     }
+
+    clearTimeout(this.rewindTimer);
+
+    // If silent pre-buffer is already running, promote it directly to live playback
+    if (this.isPrebuffering) {
+      clearTimeout(this.prebufferTimer);
+      this.isPrebuffering = false;
+      this.awaitingPlayback = true;
+      this.clipAnchorVideoTime = null;
+      this.clipAnchorWallTime = performance.now();
+      this._renderPlayUi();
+      this._applyAudio();
+      try {
+        this.player?.playVideo();
+      } catch (_) {}
+      return;
+    }
+
     this.awaitingPlayback = true;
     this._renderPlayUi();
 
@@ -277,7 +375,11 @@ class MoviespotPlayer {
     this.clipAnchorWallTime = performance.now();
     this._applyAudio();
     try {
-      this.player.seekTo(this.startSec, true);
+      const cur = typeof this.player.getCurrentTime === "function" ? this.player.getCurrentTime() : 0;
+      // If already pre-buffered right at startSec, skip redundant seekTo for instant playback!
+      if (!this.prebuffered || Math.abs(cur - this.startSec) > 0.45) {
+        this.player.seekTo(this.startSec, true);
+      }
       this.player.playVideo();
     } catch (_) {
       this._handleError("Lecture bloquée — essaie de relancer ou changer de film.");
@@ -289,17 +391,43 @@ class MoviespotPlayer {
     const YTState = window.YT?.PlayerState;
     if (!YTState) return;
 
-    if (state === YTState.PLAYING && (this.awaitingPlayback || this.isPlayingClip)) {
-      this.awaitingPlayback = false;
-      this.isPlayingClip = true;
-      this.hasPlayedOnce = true;
+    // Silent pre-buffer completion: pause immediately right at startSec behind the curtain
+    if (this.isPrebuffering && state === YTState.PLAYING) {
+      let cur = 0;
+      try {
+        cur = this.player.getCurrentTime();
+      } catch (_) {}
+      if (cur < this.startSec - 1.5) {
+        try {
+          this.player.seekTo(this.startSec, true);
+        } catch (_) {}
+        return;
+      }
+      clearTimeout(this.prebufferTimer);
+      this.isPrebuffering = false;
+      this.prebuffered = true;
+      try {
+        this.player.pauseVideo();
+        this.player.seekTo(this.startSec, true);
+      } catch (_) {}
+      this._renderPlayUi();
+      return;
+    }
 
+    // Guard: if YouTube resumes spontaneously (e.g. after background seekTo) while idle behind the curtain, force pause!
+    if (state === YTState.PLAYING && !this.awaitingPlayback && !this.isPlayingClip && !this.isPrebuffering) {
+      try {
+        this.player.pauseVideo();
+      } catch (_) {}
+      return;
+    }
+
+    if (state === YTState.PLAYING && (this.awaitingPlayback || this.isPlayingClip)) {
       let cur = this.startSec;
       try {
         cur = this.player.getCurrentTime();
       } catch (_) {}
 
-      // If YouTube jumped back to 0 instead of startSec, seek again before opening curtain
       if (cur < this.startSec - 1.5) {
         try {
           this.player.seekTo(this.startSec, true);
@@ -307,11 +435,17 @@ class MoviespotPlayer {
         return;
       }
 
+      this.awaitingPlayback = false;
+      this.isPlayingClip = true;
+      this.hasPlayedOnce = true;
+      this.prebuffered = true;
+
       if (this.clipAnchorVideoTime === null) {
         this.clipAnchorVideoTime = cur;
         this.clipAnchorWallTime = performance.now();
       }
 
+      this._applyAudio();
       this.curtainEl?.classList.add("open");
       this._renderPlayUi();
       this._startLoop();
@@ -331,7 +465,6 @@ class MoviespotPlayer {
 
       const videoElapsed = Math.max(0, cur - (this.clipAnchorVideoTime ?? this.startSec));
       const wallElapsed = (performance.now() - this.clipAnchorWallTime) / 1000;
-      // Prefer video clock, fall back safely if YouTube pauses/stutters
       const elapsed = Math.max(videoElapsed, Math.min(wallElapsed, videoElapsed + 0.25));
       this._setProgress(elapsed);
 
@@ -360,6 +493,17 @@ class MoviespotPlayer {
       try {
         this.player.pauseVideo();
       } catch (_) {}
+      // Silently rewind back to startSec behind the closed curtain so replay / next clue is instant!
+      clearTimeout(this.rewindTimer);
+      this.rewindTimer = setTimeout(() => {
+        if (!this.isPlayingClip && !this.awaitingPlayback && !this.revealed && this.player && this.playerReady) {
+          try {
+            this.player.mute();
+            this.player.seekTo(this.startSec, true);
+            this.player.pauseVideo();
+          } catch (_) {}
+        }
+      }, 90);
     }
     this._renderPlayUi();
     if (completed) {
@@ -369,6 +513,9 @@ class MoviespotPlayer {
 
   _handleError(msg) {
     this._stopLoop();
+    clearTimeout(this.prebufferTimer);
+    clearTimeout(this.rewindTimer);
+    this.isPrebuffering = false;
     this.isPlayingClip = false;
     this.awaitingPlayback = false;
     this.hadError = true;
