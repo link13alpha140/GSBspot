@@ -205,6 +205,16 @@ MICROSTATE_PINS: dict[str, tuple[float, float]] = {
     "LI": (9.55, 47.16),
 }
 
+DIFFICULTY_ORDER: tuple[str, ...] = ("easy", "medium", "hard", "expert", "impossible")
+
+DIFFICULTY_LABELS: dict[str, str] = {
+    "easy": "Facile",
+    "medium": "Moyen",
+    "hard": "Difficile",
+    "expert": "Expert",
+    "impossible": "Impossible",
+}
+
 DIFFICULTY_RANGES: dict[str, tuple[int, int]] = {
     "easy": (1, 2),
     "medium": (3, 3),
@@ -233,6 +243,35 @@ class BorderGraph:
                 if nb in self.countries and nb != code:
                     self.adj[code].add(nb)
                     self.adj[nb].add(code)
+
+        # Precompute ALL valid route pairs grouped by difficulty (6,200+ unique pairs!)
+        self._pairs_by_difficulty: dict[str, list[tuple[str, str]]] = {d: [] for d in DIFFICULTY_ORDER}
+        micro = {"AD", "MC", "SM", "VA", "LI", "BN", "SZ", "LS", "GM", "GW", "GQ", "DJ", "BZ", "TL", "EH"}
+        pool = [c for c in self.countries if c not in micro and len(self.adj[c]) >= 2]
+        for i, a in enumerate(pool):
+            # Single BFS from `a` finds distances to all other countries in O(V+E)
+            dist_map = self._bfs_distances(a)
+            for b in pool[i + 1:]:
+                d = dist_map.get(b)
+                if d is None:
+                    continue
+                hops = d - 1  # number of intermediate countries between a and b
+                for diff_key, (lo, hi) in DIFFICULTY_RANGES.items():
+                    if lo <= hops <= hi:
+                        self._pairs_by_difficulty[diff_key].append((a, b))
+                        break
+
+    def _bfs_distances(self, start_code: str) -> dict[str, int]:
+        dist: dict[str, int] = {start_code: 0}
+        q: deque[str] = deque([start_code])
+        while q:
+            cur = q.popleft()
+            cd = dist[cur]
+            for nb in self.adj[cur]:
+                if nb not in dist:
+                    dist[nb] = cd + 1
+                    q.append(nb)
+        return dist
 
     def resolve_country(self, query: str) -> Country | None:
         norm = normalize_text(query)
@@ -340,30 +379,19 @@ class BorderGraph:
 
     def pick_fun_round(
         self,
-        difficulty: str = "medium",
+        difficulty: str = "easy",
         exclude_pairs: set[tuple[str, str]] | None = None,
     ) -> tuple[str, str, list[str]]:
-        """Picks a recognizable start->end pair matching the chosen Borderspot difficulty."""
+        """Picks a fresh, varied start->end pair from the full 6,200+ precomputed pair pool."""
         exclude = exclude_pairs or set()
-        min_hops, max_hops = DIFFICULTY_RANGES.get(difficulty, (3, 3))
-        micro = {"AD", "MC", "SM", "VA", "LI", "BN", "SZ", "LS", "GM", "GW", "GQ", "DJ", "BZ", "TL", "EH"}
-        pool = [c for c in self.countries if c not in micro and len(self.adj[c]) >= 2]
-
-        for _ in range(800):
-            s = random.choice(pool)
-            e = random.choice(pool)
-            if s == e or (s, e) in exclude or (e, s) in exclude:
-                continue
-            path = self.shortest_path(s, e)
-            if not path:
-                continue
-            intermediate = len(path) - 2
-            if min_hops <= intermediate <= max_hops:
-                return s, e, path
-
-        # Safe fallback
-        path = self.shortest_path("FR", "PL") or ["FR", "DE", "PL"]
-        return "FR", "PL", path
+        candidates = self._pairs_by_difficulty.get(difficulty) or self._pairs_by_difficulty["easy"]
+        fresh = [pair for pair in candidates if pair not in exclude and (pair[1], pair[0]) not in exclude]
+        pool = fresh if fresh else candidates
+        a, b = random.choice(pool)
+        if random.random() < 0.5:
+            a, b = b, a
+        path = self.shortest_path(a, b) or ["FR", "DE", "PL"]
+        return a, b, path
 
     def serialize_catalog(self) -> list[dict]:
         return [

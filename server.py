@@ -1,6 +1,6 @@
 """
-GSBspot — Real-time multiplayer party server (Borderspot + Moviespot).
-Single FastAPI + WebSockets app ready for 1-click deployment on Render (HTTPS/WSS port 443).
+GSBspot — Real-time multiplayer party server (Borderspot + Affichespot).
+FastAPI + WebSockets app ready for Render (HTTPS/WSS port 443).
 """
 from __future__ import annotations
 
@@ -8,7 +8,6 @@ import asyncio
 import pathlib
 import random
 import secrets
-import string
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -17,28 +16,38 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from data.borders import BORDER_GRAPH, DIFFICULTY_RANGES, MICROSTATE_PINS
+from data.borders import (
+    BORDER_GRAPH,
+    DIFFICULTY_LABELS,
+    DIFFICULTY_ORDER,
+    MICROSTATE_PINS,
+)
 from data.movies import MOVIE_CATALOG
 
 ROOT = pathlib.Path(__file__).resolve().parent
 STATIC_DIR = ROOT / "static"
 
-app = FastAPI(title="GSBspot", version="1.0.0")
+ALLOWED_COLORS = {
+    "#3b82f6", "#10b981", "#f59e0b", "#ef4444",
+    "#8b5cf6", "#06b6d4", "#ec4899", "#84cc16",
+}
+
+app = FastAPI(title="GSBspot", version="2.0.0")
 
 
 @dataclass
 class PlayerState:
     player_id: str
     name: str
-    avatar: str
+    color: str
     ws: WebSocket
     total_score: int = 0
     rounds_won: int = 0
     # Per-round Borderspot state: list of {"code": "DE", "status": "tick"|"wave"|"cross"}
     visited: list[dict[str, str]] = field(default_factory=list)
-    errors: int = 0       # off-course crosses (✕)
-    detours: int = 0      # short-detour waves (~)
-    # Per-round Moviespot state
+    errors: int = 0       # off-course crosses
+    detours: int = 0      # short-detour waves
+    # Per-round Affichespot state
     attempts: list[dict[str, Any]] = field(default_factory=list)
     clue_stage: int = 1
     # Common per-round state
@@ -62,9 +71,8 @@ class PlayerState:
 @dataclass
 class Room:
     code: str
-    game_type: str  # "borderspot" | "moviespot"
+    game_type: str  # "borderspot" | "affichespot"
     host_id: str
-    difficulty: str = "medium"  # easy | medium | hard | expert | impossible
     players: dict[str, PlayerState] = field(default_factory=dict)
     phase: str = "lobby"  # "lobby" | "playing" | "round_over"
     round_number: int = 0
@@ -72,13 +80,15 @@ class Room:
     round_started_at: float = 0.0
     finish_deadline: float | None = None
     first_solver_id: str | None = None
-    # Borderspot round data
+    # Borderspot round data (progressive difficulty cycle: easy -> medium -> hard -> expert -> impossible -> easy)
+    border_round_index: int = 0
+    difficulty: str = "easy"
     border_start: str = ""
     border_end: str = ""
     border_optimal_path: list[str] = field(default_factory=list)
-    border_max_guesses: int = 7
+    border_max_guesses: int = 6
     used_border_pairs: set[tuple[str, str]] = field(default_factory=set)
-    # Moviespot round data
+    # Affichespot round data
     movie_id: int | None = None
     used_movie_ids: set[int] = field(default_factory=set)
     # Background grace timer task
@@ -87,6 +97,18 @@ class Room:
 
 
 ROOMS: dict[str, Room] = {}
+
+
+def normalize_game_type(raw: str | None) -> str:
+    val = str(raw or "").strip().lower()
+    if val in ("affichespot", "moviespot"):
+        return "affichespot"
+    return "borderspot"
+
+
+def sanitize_color(raw: str | None) -> str:
+    val = str(raw or "").strip().lower()
+    return val if val in ALLOWED_COLORS else "#3b82f6"
 
 
 def generate_room_code() -> str:
@@ -105,7 +127,6 @@ def country_payload(code: str, status: str | None = None) -> dict[str, Any]:
         "iso3": c.iso3,
         "name_fr": c.name_fr,
         "name_en": c.name_en,
-        "flag": c.flag,
         "region": c.region,
         "pin": list(MICROSTATE_PINS[c.code]) if c.code in MICROSTATE_PINS else None,
     }
@@ -122,7 +143,7 @@ def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
         players_list.append({
             "id": p.player_id,
             "name": p.name,
-            "avatar": p.avatar,
+            "color": p.color,
             "is_host": p.player_id == room.host_id,
             "total_score": p.total_score,
             "rounds_won": p.rounds_won,
@@ -131,15 +152,20 @@ def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
             "gave_up": p.gave_up,
             "solve_time_ms": p.solve_time_ms,
             "errors": p.errors,
+            "detours": p.detours,
             "steps_count": len(p.visited),
             "attempts_count": len(p.attempts),
         })
 
+    next_diff_key = DIFFICULTY_ORDER[room.border_round_index % len(DIFFICULTY_ORDER)]
     payload: dict[str, Any] = {
         "type": "room_state",
         "code": room.code,
         "game_type": room.game_type,
         "difficulty": room.difficulty,
+        "difficulty_label": DIFFICULTY_LABELS.get(room.difficulty, "Facile"),
+        "next_difficulty": next_diff_key,
+        "next_difficulty_label": DIFFICULTY_LABELS.get(next_diff_key, "Facile"),
         "phase": room.phase,
         "round_number": room.round_number,
         "host_id": room.host_id,
@@ -168,12 +194,12 @@ def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
             border_data["optimal_path"] = [country_payload(c) for c in room.border_optimal_path]
         payload["borderspot"] = border_data
 
-    if room.game_type == "moviespot" and room.phase in ("playing", "round_over") and room.movie_id is not None:
+    if room.game_type == "affichespot" and room.phase in ("playing", "round_over") and room.movie_id is not None:
         movie = MOVIE_CATALOG.by_id.get(room.movie_id)
         if movie:
             reveal = room.phase == "round_over" or (viewer is not None and (viewer.solved or viewer.gave_up))
             stage = 0 if reveal else (viewer.clue_stage if viewer else 1)
-            movie_data: dict[str, Any] = {
+            affiche_data: dict[str, Any] = {
                 "max_attempts": 6,
                 "stage": stage,
                 "poster_url": f"/api/poster/{room.code}/{room.round_token}/{stage}",
@@ -184,7 +210,7 @@ def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
                 "nobody_found": room.phase == "round_over" and all(not p.solved for p in room.players.values()),
             }
             if reveal:
-                movie_data["answer"] = {
+                affiche_data["answer"] = {
                     "title_fr": movie.title_fr,
                     "title_en": movie.title_en,
                     "year": movie.year,
@@ -194,7 +220,7 @@ def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
                     "cast": movie.cast,
                     "tagline": movie.tagline,
                 }
-            payload["moviespot"] = movie_data
+            payload["affichespot"] = affiche_data
 
     return payload
 
@@ -250,7 +276,6 @@ async def schedule_finish_countdown(room: Room, seconds: int) -> None:
 async def conclude_round(room: Room) -> None:
     cancel_room_timer(room)
     room.phase = "round_over"
-    # Award round win crown to highest round_score among solvers
     solvers = [p for p in room.players.values() if p.solved]
     if solvers:
         winner = max(solvers, key=lambda x: (x.round_score, -(x.solve_time_ms or 999_999)))
@@ -274,13 +299,17 @@ async def start_new_round(room: Room) -> None:
         p.reset_for_round()
 
     if room.game_type == "borderspot":
+        # Progressive difficulty cycle: Easy -> Medium -> Hard -> Expert -> Impossible -> Easy...
+        room.difficulty = DIFFICULTY_ORDER[room.border_round_index % len(DIFFICULTY_ORDER)]
+        room.border_round_index += 1
+
         s, e, path = BORDER_GRAPH.pick_fun_round(difficulty=room.difficulty, exclude_pairs=room.used_border_pairs)
         room.border_start = s
         room.border_end = e
         room.border_optimal_path = path
         room.border_max_guesses = BORDER_GRAPH.max_guesses_for_hops(max(1, len(path) - 2))
         room.used_border_pairs.add((s, e))
-        if len(room.used_border_pairs) > 40:
+        if len(room.used_border_pairs) > 500:
             room.used_border_pairs.clear()
     else:
         movie = MOVIE_CATALOG.pick_random(exclude_ids=room.used_movie_ids)
@@ -302,16 +331,14 @@ async def handle_borderspot_guess(room: Room, player: PlayerState, raw_guess: st
         return
 
     if country.code in (room.border_start, room.border_end):
-        await send_toast(player, "info", f"{country.flag} {country.name_fr} est déjà le départ ou l'arrivée !")
+        await send_toast(player, "info", f"{country.name_fr} est déjà le départ ou l'arrivée.")
         return
 
     already_codes = {item["code"] for item in player.visited}
     if country.code in already_codes:
-        await send_toast(player, "info", f"{country.flag} {country.name_fr} a déjà été proposé.")
+        await send_toast(player, "info", f"{country.name_fr} a déjà été proposé.")
         return
 
-    # Authentic Borderspot rule: ANY country can be guessed anywhere between Start & Finish!
-    # Classify as ✓ (tick: on shortest route), ~ (wave: short detour), or ✕ (cross: off course).
     status = BORDER_GRAPH.evaluate_guess(room.border_start, room.border_end, already_codes, country.code)
     player.visited.append({"code": country.code, "status": status})
     if status == "wave":
@@ -321,7 +348,6 @@ async def handle_borderspot_guess(room: Room, player: PlayerState, raw_guess: st
 
     all_guessed = {item["code"] for item in player.visited}
 
-    # Check if Start and Finish are now connected by land through guessed countries!
     if BORDER_GRAPH.is_connected_to_target(all_guessed, room.border_start, room.border_end):
         elapsed_ms = int((time.time() - room.round_started_at) * 1000)
         player.solved = True
@@ -342,11 +368,11 @@ async def handle_borderspot_guess(room: Room, player: PlayerState, raw_guess: st
         player.total_score += score
 
         sec = elapsed_ms / 1000.0
-        perfect_tag = " ✨ Parfait !" if perfect_bonus > 0 else ""
+        perfect_tag = " — Parfait" if perfect_bonus > 0 else ""
         await broadcast_event(
             room,
             "success",
-            f"🏁 {player.avatar} {player.name} a relié la route en {sec:.1f}s ({len(player.visited)} essais, +{score} pts){perfect_tag}",
+            f"{player.name} a relié la route en {sec:.1f}s ({len(player.visited)} essais, +{score} pts){perfect_tag}",
         )
 
         if check_all_players_done(room):
@@ -357,18 +383,16 @@ async def handle_borderspot_guess(room: Room, player: PlayerState, raw_guess: st
             await broadcast_room(room)
         return
 
-    # Feedback toast per official Borderspot icons
     if status == "tick":
-        await send_toast(player, "success", f"✓ {country.flag} {country.name_fr} — Sur le chemin le plus court !")
+        await send_toast(player, "success", f"✓ {country.name_fr} — Sur la route la plus courte")
     elif status == "wave":
-        await send_toast(player, "warn", f"~ {country.flag} {country.name_fr} — Petit détour (-50 pts)")
+        await send_toast(player, "warn", f"~ {country.name_fr} — Petit détour (-50 pts)")
     else:
-        await send_toast(player, "error", f"✕ {country.flag} {country.name_fr} — Hors-route ! (-150 pts)")
+        await send_toast(player, "error", f"✕ {country.name_fr} — Hors-route (-150 pts)")
 
-    # Check if player ran out of guesses
     if len(player.visited) >= room.border_max_guesses:
         player.gave_up = True
-        await send_toast(player, "error", f"Plus d'essais ({room.border_max_guesses}/{room.border_max_guesses}) — la route la plus courte apparaît en bleu !")
+        await send_toast(player, "error", f"Limite atteinte ({room.border_max_guesses}/{room.border_max_guesses}) — solution affichée en bleu")
         if check_all_players_done(room):
             await conclude_round(room)
         else:
@@ -378,7 +402,7 @@ async def handle_borderspot_guess(room: Room, player: PlayerState, raw_guess: st
     await broadcast_room(room)
 
 
-async def handle_moviespot_guess(room: Room, player: PlayerState, raw_guess: str, skip: bool = False) -> None:
+async def handle_affichespot_guess(room: Room, player: PlayerState, raw_guess: str, skip: bool = False) -> None:
     if room.phase != "playing" or player.solved or player.gave_up or room.movie_id is None:
         return
     movie = MOVIE_CATALOG.by_id.get(room.movie_id)
@@ -386,7 +410,7 @@ async def handle_moviespot_guess(room: Room, player: PlayerState, raw_guess: str
         return
 
     if skip:
-        player.attempts.append({"guess": "⏭️ Indice suivant", "correct": False})
+        player.attempts.append({"guess": "Indice suivant", "correct": False})
     else:
         guess_clean = raw_guess.strip()
         if not guess_clean:
@@ -413,7 +437,7 @@ async def handle_moviespot_guess(room: Room, player: PlayerState, raw_guess: str
             await broadcast_event(
                 room,
                 "success",
-                f"🎬 {player.avatar} {player.name} a trouvé en {attempt_num}/6 essai(s) (+{score} pts) !",
+                f"{player.name} a trouvé en {attempt_num}/6 essai(s) (+{score} pts)",
             )
             if check_all_players_done(room):
                 await conclude_round(room)
@@ -424,11 +448,11 @@ async def handle_moviespot_guess(room: Room, player: PlayerState, raw_guess: str
             return
         else:
             player.attempts.append({"guess": guess_clean, "correct": False})
-            await send_toast(player, "error", f"❌ Pas « {guess_clean} » — nouvel indice débloqué !")
+            await send_toast(player, "error", f"Non : « {guess_clean} » — nouvel indice débloqué")
 
     if len(player.attempts) >= 6:
         player.gave_up = True
-        await send_toast(player, "warn", "Plus d'essais pour cette manche !")
+        await send_toast(player, "warn", "Plus d'essais pour cette manche")
         if check_all_players_done(room):
             await conclude_round(room)
         else:
@@ -468,7 +492,6 @@ async def get_poster(room_code: str, round_token: str, stage: int) -> Response:
     movie = MOVIE_CATALOG.by_id.get(room.movie_id)
     if not movie:
         raise HTTPException(status_code=404, detail="Film introuvable")
-    # Anti-cheat: only allow stage 0 (unblurred) if round is over OR at least one player already finished
     safe_stage = max(0, min(stage, 6))
     if safe_stage == 0 and room.phase == "playing" and not any(p.solved or p.gave_up for p in room.players.values()):
         safe_stage = 1
@@ -489,14 +512,12 @@ async def websocket_endpoint(ws: WebSocket) -> None:
 
             if action == "create_room":
                 name = str(msg.get("name", "Joueur")).strip()[:20] or "Joueur"
-                avatar = str(msg.get("avatar", "⚡")).strip()[:4] or "⚡"
-                game_type = msg.get("game_type", "borderspot")
-                if game_type not in ("borderspot", "moviespot"):
-                    game_type = "borderspot"
+                color = sanitize_color(msg.get("color"))
+                game_type = normalize_game_type(msg.get("game_type"))
 
                 code = generate_room_code()
                 room = Room(code=code, game_type=game_type, host_id=player_id)
-                player = PlayerState(player_id=player_id, name=name, avatar=avatar, ws=ws)
+                player = PlayerState(player_id=player_id, name=name, color=color, ws=ws)
                 room.players[player_id] = player
                 ROOMS[code] = room
                 current_room = room
@@ -505,7 +526,7 @@ async def websocket_endpoint(ws: WebSocket) -> None:
             elif action == "join_room":
                 code = str(msg.get("code", "")).strip().upper()
                 name = str(msg.get("name", "Joueur")).strip()[:20] or "Joueur"
-                avatar = str(msg.get("avatar", "🔥")).strip()[:4] or "🔥"
+                color = sanitize_color(msg.get("color"))
                 room = ROOMS.get(code)
                 if not room:
                     await ws.send_json({"type": "error", "text": f"Room « {code} » introuvable."})
@@ -514,34 +535,22 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                     await ws.send_json({"type": "error", "text": "La room est pleine (12 joueurs max)."})
                     continue
 
-                player = PlayerState(player_id=player_id, name=name, avatar=avatar, ws=ws)
+                player = PlayerState(player_id=player_id, name=name, color=color, ws=ws)
                 room.players[player_id] = player
                 current_room = room
-                await broadcast_event(room, "info", f"{avatar} {name} a rejoint la room !")
+                await broadcast_event(room, "info", f"{name} a rejoint la room")
                 await broadcast_room(room)
 
             elif action == "switch_game" and current_room:
                 if player_id != current_room.host_id:
                     continue
-                gt = msg.get("game_type")
-                if gt in ("borderspot", "moviespot"):
-                    current_room.game_type = gt
-                    current_room.phase = "lobby"
-                    cancel_room_timer(current_room)
-                    await broadcast_room(current_room)
-
-            elif action == "set_difficulty" and current_room:
-                if player_id != current_room.host_id:
-                    continue
-                diff = str(msg.get("difficulty", "")).lower()
-                if diff in DIFFICULTY_RANGES:
-                    current_room.difficulty = diff
-                    await broadcast_room(current_room)
+                current_room.game_type = normalize_game_type(msg.get("game_type"))
+                current_room.phase = "lobby"
+                cancel_room_timer(current_room)
+                await broadcast_room(current_room)
 
             elif action == "start_round" and current_room:
-                # Allow host to start anytime, OR any player to relaunch when round_over (e.g. if nobody found!)
-                nobody_found = current_room.phase == "round_over" and all(not p.solved for p in current_room.players.values())
-                if player_id == current_room.host_id or current_room.phase == "round_over" or nobody_found:
+                if player_id == current_room.host_id or current_room.phase == "round_over":
                     await start_new_round(current_room)
 
             elif action == "guess_border" and current_room and current_room.game_type == "borderspot":
@@ -549,21 +558,21 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                 if player:
                     await handle_borderspot_guess(current_room, player, str(msg.get("country", "")))
 
-            elif action == "guess_movie" and current_room and current_room.game_type == "moviespot":
+            elif action in ("guess_movie", "guess_affiche") and current_room and current_room.game_type == "affichespot":
                 player = current_room.players.get(player_id)
                 if player:
-                    await handle_moviespot_guess(current_room, player, str(msg.get("title", "")), skip=False)
+                    await handle_affichespot_guess(current_room, player, str(msg.get("title", "")), skip=False)
 
-            elif action == "skip_movie_clue" and current_room and current_room.game_type == "moviespot":
+            elif action in ("skip_movie_clue", "skip_affiche_clue") and current_room and current_room.game_type == "affichespot":
                 player = current_room.players.get(player_id)
                 if player:
-                    await handle_moviespot_guess(current_room, player, "", skip=True)
+                    await handle_affichespot_guess(current_room, player, "", skip=True)
 
             elif action == "give_up" and current_room:
                 player = current_room.players.get(player_id)
                 if player and current_room.phase == "playing" and not player.solved and not player.gave_up:
                     player.gave_up = True
-                    await broadcast_event(current_room, "warn", f"🏳️ {player.avatar} {player.name} abandonne cette manche.")
+                    await broadcast_event(current_room, "warn", f"{player.name} abandonne cette manche")
                     if check_all_players_done(current_room):
                         await conclude_round(current_room)
                     else:
@@ -573,6 +582,7 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                 for p in current_room.players.values():
                     p.total_score = 0
                     p.rounds_won = 0
+                current_room.border_round_index = 0
                 await broadcast_room(current_room)
 
     except WebSocketDisconnect:
@@ -589,11 +599,10 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                 if current_room.phase == "playing" and check_all_players_done(current_room):
                     await conclude_round(current_room)
                 else:
-                    await broadcast_event(current_room, "info", f"{leaving.avatar} {leaving.name} a quitté la room.")
+                    await broadcast_event(current_room, "info", f"{leaving.name} a quitté la room")
                     await broadcast_room(current_room)
 
 
-# Mount static files & SPA route
 STATIC_DIR.mkdir(exist_ok=True)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
