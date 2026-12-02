@@ -19,6 +19,7 @@ def test_health_and_large_catalogs():
     assert h["status"] == "ok"
     assert h["countries"] >= 150
     assert h["movies"] >= 500
+    assert h["trailers"] >= 500
     assert len(client.get("/api/catalog/countries").json()) >= 150
     assert len(client.get("/api/catalog/movies").json()) >= 500
 
@@ -135,3 +136,81 @@ def test_affichespot_blur_poster_guess_and_relaunch():
         assert st2["affichespot"]["my_solved"] is True
         p2 = next(p for p in st2["players"] if p["name"] == "Pote")
         assert p2["round_score"] == 1250
+
+
+def test_moviespot_trailer_clues_progression_and_broken_fallback():
+    client = TestClient(app)
+    with client.websocket_connect("/ws") as ws1, client.websocket_connect("/ws") as ws2:
+        ws1.send_json({"action": "create_room", "name": "Aramis", "color": "#3b82f6", "game_type": "moviespot"})
+        st1 = recv_state(ws1)
+        code = st1["code"]
+        assert st1["game_type"] == "moviespot"
+
+        ws2.send_json({"action": "join_room", "code": code, "name": "Pote", "color": "#10b981"})
+        _ = recv_state(ws1)
+        _ = recv_state(ws2)
+
+        # Round 1: starts at easy, clue 1s
+        ws1.send_json({"action": "start_round"})
+        st1 = recv_state(ws1)
+        st2 = recv_state(ws2)
+        assert st1["phase"] == "playing"
+        assert st1["difficulty"] == "easy"
+        mv1 = st1["moviespot"]
+        assert mv1["clue_steps"] == [1, 3, 6, 10]
+        assert mv1["allowed_sec"] == 1
+        assert mv1["next_sec"] == 3
+        assert len(mv1["youtube_id"]) == 11
+        assert mv1["start_seconds"] >= 16
+        assert "answer" not in mv1
+
+        # Broken trailer fallback replaces the movie without changing round number
+        first_vid = mv1["youtube_id"]
+        ws2.send_json({"action": "skip_broken_trailer"})
+        st1 = recv_state(ws1)
+        st2 = recv_state(ws2)
+        assert st1["round_number"] == 1
+        assert st1["moviespot"]["youtube_id"] != first_vid
+
+        # Player 1 skips 1s -> 3s, then guesses wrong -> 6s, then solves at 6s
+        ws1.send_json({"action": "skip_moviespot_clue"})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert st1["moviespot"]["allowed_sec"] == 3
+        assert st1["moviespot"]["next_sec"] == 6
+
+        ws1.send_json({"action": "guess_moviespot", "title": "Film Qui N Existe Pas XYZ"})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert st1["moviespot"]["allowed_sec"] == 6
+        assert st1["moviespot"]["next_sec"] == 10
+
+        movie = MOVIE_CATALOG.by_id[ROOMS[code].movie_id]
+        ws1.send_json({"action": "guess_moviespot", "title": movie.title_en})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert st1["moviespot"]["my_solved"] is True
+        assert st1["moviespot"]["reveal"] is True
+        assert st1["moviespot"]["answer"]["title_fr"] == movie.title_fr
+        p1 = next(p for p in st1["players"] if p["name"] == "Aramis")
+        assert p1["round_score"] == 900  # 650 (stage 3 / 6s) + 250 first-solver bonus
+
+        # Player 2 gives up -> round over
+        ws2.send_json({"action": "give_up"})
+        st1 = recv_state(ws1)
+        st2 = recv_state(ws2)
+        assert st1["phase"] == "round_over"
+        assert st2["moviespot"]["reveal"] is True
+
+        # Round 2 progresses automatically to medium
+        ws1.send_json({"action": "start_round"})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert st1["difficulty"] == "medium"
+
+        # Switching to fixed difficulty 'hard' works
+        ws1.send_json({"action": "set_moviespot_difficulty", "difficulty": "hard"})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert st1["moviespot_difficulty_mode"] == "hard"
+        assert st1["next_difficulty"] == "hard"

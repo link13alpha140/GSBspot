@@ -1,6 +1,8 @@
 """
-Moviespot — Movie catalog, tolerant FR/EN title matcher, progressive clues,
-and server-side Pillow anti-cheat poster blur/pixelation engine.
+Movie catalog (used by both Affichespot and Moviespot):
+- Tolerant FR/EN title matcher
+- Progressive text clues + server-side Pillow anti-cheat poster blur engine (Affichespot)
+- Verified embeddable YouTube trailers + difficulty tiers (Moviespot: 1s -> 3s -> 6s -> 10s)
 """
 from __future__ import annotations
 
@@ -18,6 +20,15 @@ from data.borders import normalize_text
 DATA_DIR = pathlib.Path(__file__).resolve().parent
 MOVIES_FILE = DATA_DIR / "movies.json"
 
+TRAILER_DIFFICULTY_ORDER = ["easy", "medium", "hard", "expert"]
+TRAILER_DIFFICULTY_LABELS = {
+    "easy": "Facile",
+    "medium": "Moyen",
+    "hard": "Difficile",
+    "expert": "Expert",
+}
+TRAILER_CLUE_SECONDS = [1, 3, 6, 10]
+
 
 @dataclass(frozen=True)
 class Movie:
@@ -32,12 +43,19 @@ class Movie:
     tagline: str
     synopsis: str
     poster_url: str
+    youtube_id: str = ""
+    trailer_start: int = 35
+    trailer_duration: int = 120
+    trailer_views: int = 0
+    difficulty: str = "medium"
 
 
 class MovieCatalog:
     def __init__(self) -> None:
         self.movies: list[Movie] = []
         self.by_id: dict[int, Movie] = {}
+        self.trailer_movies: list[Movie] = []
+        self.trailers_by_difficulty: dict[str, list[Movie]] = {d: [] for d in TRAILER_DIFFICULTY_ORDER}
         self._poster_raw_cache: dict[int, bytes] = {}
         self._poster_stage_cache: dict[tuple[int, int], bytes] = {}
         self.reload()
@@ -46,16 +64,63 @@ class MovieCatalog:
         if not MOVIES_FILE.exists():
             self.movies = []
             self.by_id = {}
+            self.trailer_movies = []
+            self.trailers_by_difficulty = {d: [] for d in TRAILER_DIFFICULTY_ORDER}
             return
         raw = json.loads(MOVIES_FILE.read_text(encoding="utf-8"))
-        self.movies = [Movie(**item) for item in raw]
+        self.movies = []
+        for item in raw:
+            self.movies.append(
+                Movie(
+                    id=int(item["id"]),
+                    title_fr=str(item["title_fr"]),
+                    title_en=str(item["title_en"]),
+                    year=int(item["year"]),
+                    director=str(item["director"]),
+                    genres=list(item.get("genres") or []),
+                    runtime=str(item.get("runtime") or ""),
+                    cast=str(item.get("cast") or ""),
+                    tagline=str(item.get("tagline") or ""),
+                    synopsis=str(item.get("synopsis") or ""),
+                    poster_url=str(item.get("poster_url") or ""),
+                    youtube_id=str(item.get("youtube_id") or ""),
+                    trailer_start=int(item.get("trailer_start") or 35),
+                    trailer_duration=int(item.get("trailer_duration") or 120),
+                    trailer_views=int(item.get("trailer_views") or 0),
+                    difficulty=str(item.get("difficulty") or "medium"),
+                )
+            )
         self.by_id = {m.id: m for m in self.movies}
+        self.trailer_movies = [m for m in self.movies if m.youtube_id]
+        self.trailers_by_difficulty = {d: [] for d in TRAILER_DIFFICULTY_ORDER}
+        for m in self.trailer_movies:
+            diff = m.difficulty if m.difficulty in self.trailers_by_difficulty else "medium"
+            self.trailers_by_difficulty[diff].append(m)
 
     def pick_random(self, exclude_ids: set[int] | None = None) -> Movie:
         if not self.movies:
             self.reload()
         exclude = exclude_ids or set()
         pool = [m for m in self.movies if m.id not in exclude] or self.movies
+        return random.choice(pool)
+
+    def pick_random_trailer(
+        self,
+        difficulty: str | None = None,
+        exclude_ids: set[int] | None = None,
+    ) -> Movie:
+        if not self.trailer_movies:
+            self.reload()
+        exclude = exclude_ids or set()
+        base_pool = self.trailer_movies
+        if difficulty and difficulty in self.trailers_by_difficulty and self.trailers_by_difficulty[difficulty]:
+            diff_pool = [m for m in self.trailers_by_difficulty[difficulty] if m.id not in exclude]
+            if diff_pool:
+                return random.choice(diff_pool)
+            return random.choice(self.trailers_by_difficulty[difficulty])
+        pool = [m for m in base_pool if m.id not in exclude] or base_pool
+        if not pool:
+            return self.pick_random(exclude_ids=exclude)
         return random.choice(pool)
 
     def matches_guess(self, movie: Movie, guess_text: str) -> bool:
@@ -66,13 +131,12 @@ class MovieCatalog:
             normalize_text(movie.title_fr),
             normalize_text(movie.title_en),
         }
-        # Also accept main title before ":" (e.g. "The Dark Knight", "Avatar", "Spider-Man No Way Home")
         for title in (movie.title_fr, movie.title_en):
             if ":" in title:
                 left = normalize_text(title.split(":", 1)[0])
                 if len(left) >= 5:
                     candidates.add(left)
-        # Strip leading French/English articles for forgiving comparison
+
         def strip_article(s: str) -> str:
             for art in ("le ", "la ", "les ", "l ", "the ", "un ", "une "):
                 if s.startswith(art) and len(s) - len(art) >= 4:
@@ -95,7 +159,7 @@ class MovieCatalog:
         return "   ".join(out)
 
     def clues_for_stage(self, movie: Movie, stage: int) -> list[dict]:
-        """Returns progressive clues unlocked for attempt stage (1..6)."""
+        """Returns progressive clues unlocked for Affichespot attempt stage (1..6)."""
         all_clues = [
             {"stage": 1, "label": "Année & Genres", "value": f"{movie.year} • {', '.join(movie.genres)}"},
             {"stage": 2, "label": "Réalisateur & Durée", "value": f"{movie.director} • {movie.runtime}"},
@@ -121,11 +185,7 @@ class MovieCatalog:
     async def get_poster_bytes(self, movie: Movie, stage: int) -> bytes:
         """
         Server-side anti-cheat poster renderer:
-        stage 1 = very heavy blur/pixelation
-        stage 2 = strong blur
-        stage 3 = medium blur
-        stage 4 = light blur
-        stage 5 = very light blur
+        stage 1..5 = progressive blur/pixelation
         stage 6 = sharp center crop (hiding title bars)
         stage 0 = full unblurred reveal!
         """
@@ -152,10 +212,8 @@ class MovieCatalog:
             w, h = img.size
 
             if stage == 0:
-                # Full crisp reveal
                 out_img = img
             else:
-                # Crop out top/bottom title bars slightly during active guessing so the movie title text stays hidden!
                 crop_top = int(h * 0.14)
                 crop_bot = int(h * 0.84)
                 cropped = img.crop((0, crop_top, w, crop_bot)).resize((480, 560), Image.Resampling.LANCZOS)
@@ -173,7 +231,6 @@ class MovieCatalog:
                 elif stage == 5:
                     out_img = cropped.filter(ImageFilter.GaussianBlur(radius=3.2))
                 else:
-                    # Stage 6: sharp center crop without title bar
                     out_img = cropped
 
             buf = io.BytesIO()

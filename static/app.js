@@ -1,4 +1,4 @@
-// GSBspot — Clean WebSocket client + 3D Orthographic Globe + Affichespot
+// GSBspot — WebSocket client + 3D Globe (Borderspot) + Trailer Player (Moviespot) + Poster Blur (Affichespot)
 
 const COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4", "#ec4899", "#84cc16"];
 let selectedColor = localStorage.getItem("gsb_color") || "#3b82f6";
@@ -10,6 +10,7 @@ let roomState = null;
 let countriesCatalog = [];
 let moviesCatalog = [];
 let globe = null;
+let mvPlayer = null;
 let timerInterval = null;
 let activeAcIndex = -1;
 let borderStreak = parseInt(localStorage.getItem("gsb_border_streak") || "0", 10) || 0;
@@ -52,6 +53,22 @@ async function init() {
   }
 
   globe = new BorderspotGlobe($("globe-canvas"));
+  mvPlayer = new MoviespotPlayer({
+    hostId: "mv-yt-host",
+    screenEl: $("mv-screen"),
+    curtainEl: $("mv-curtain"),
+    curtainTextEl: $("mv-curtain-text"),
+    curtainBtnEl: $("mv-curtain-btn"),
+    curtainBtnLabelEl: $("mv-curtain-btn-label"),
+    playBtnEl: $("mv-play-btn"),
+    progressFillEl: $("mv-progress-fill"),
+    timeLabelEl: $("mv-time-label"),
+    muteBtnEl: $("mv-mute-btn"),
+    volumeEl: $("mv-volume"),
+    errorBoxEl: $("mv-error-box"),
+    onBroken: () => sendWs({ action: "skip_broken_trailer" }),
+  });
+
   wireEvents();
 
   const [cRes, mRes, gRes] = await Promise.all([
@@ -97,6 +114,15 @@ function getPlayerName() {
   return val;
 }
 
+function movieAutocompleteItems() {
+  return moviesCatalog.map((m) => ({
+    label: m.title_fr,
+    sub: m.title_en !== m.title_fr ? `${m.title_en} (${m.year})` : `${m.year}`,
+    value: m.title_fr,
+    search: normalize(`${m.title_fr} ${m.title_en}`),
+  }));
+}
+
 function wireEvents() {
   document.querySelectorAll(".game-tile").forEach((tile) => {
     tile.onclick = () => {
@@ -133,6 +159,7 @@ function wireEvents() {
   });
 
   $("btn-leave").onclick = () => {
+    mvPlayer?.stopAndHide();
     if (ws) ws.close();
     ws = null;
     roomState = null;
@@ -153,7 +180,14 @@ function wireEvents() {
   $("btn-copy-link-lobby").onclick = copyInvite;
 
   document.querySelectorAll(".mode-btn").forEach((btn) => {
-    btn.onclick = () => sendWs({ action: "switch_game", game_type: btn.dataset.switch });
+    btn.onclick = () => {
+      mvPlayer?.stopAndHide();
+      sendWs({ action: "switch_game", game_type: btn.dataset.switch });
+    };
+  });
+
+  document.querySelectorAll(".diff-pick-btn").forEach((btn) => {
+    btn.onclick = () => sendWs({ action: "set_moviespot_difficulty", difficulty: btn.dataset.mvDiff });
   });
 
   $("btn-start-game").onclick = () => sendWs({ action: "start_round" });
@@ -164,7 +198,7 @@ function wireEvents() {
   $("btn-zoom-out").onclick = () => globe?.zoomBy(0.76);
   $("btn-zoom-reset").onclick = () => globe?.focusEndpoints();
 
-  // Borderspot autocomplete (pure text/list input, zero map hover/click spoilers)
+  // Borderspot autocomplete
   wireAutocomplete(
     $("bs-input"),
     $("bs-dropdown"),
@@ -179,16 +213,35 @@ function wireEvents() {
   $("bs-submit").onclick = () => submitBorderGuess($("bs-input").value);
   $("bs-giveup").onclick = () => sendWs({ action: "give_up" });
 
+  // Moviespot (trailers 1s -> 3s -> 6s -> 10s) autocomplete & controls
+  wireAutocomplete(
+    $("mv-input"),
+    $("mv-dropdown"),
+    movieAutocompleteItems,
+    (val) => submitMoviespotGuess(val),
+  );
+  $("mv-submit").onclick = () => submitMoviespotGuess($("mv-input").value);
+  $("mv-skip").onclick = () => sendWs({ action: "skip_moviespot_clue" });
+  $("mv-giveup").onclick = () => sendWs({ action: "give_up" });
+  $("mv-broken-btn").onclick = () => sendWs({ action: "skip_broken_trailer" });
+  $("mv-broken-btn-err").onclick = () => sendWs({ action: "skip_broken_trailer" });
+
+  // Spacebar shortcut to play/stop trailer clip when not typing in an input
+  document.addEventListener("keydown", (e) => {
+    if (e.code !== "Space") return;
+    const tag = (document.activeElement?.tagName || "").toUpperCase();
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON") return;
+    if (roomState && roomState.game_type === "moviespot" && roomState.phase === "playing" && !roomState.moviespot?.reveal) {
+      e.preventDefault();
+      mvPlayer?.togglePlay();
+    }
+  });
+
   // Affichespot autocomplete
   wireAutocomplete(
     $("ms-input"),
     $("ms-dropdown"),
-    () => moviesCatalog.map((m) => ({
-      label: m.title_fr,
-      sub: m.title_en !== m.title_fr ? `${m.title_en} (${m.year})` : `${m.year}`,
-      value: m.title_fr,
-      search: normalize(`${m.title_fr} ${m.title_en}`),
-    })),
+    movieAutocompleteItems,
     (val) => submitAfficheGuess(val),
   );
   $("ms-submit").onclick = () => submitAfficheGuess($("ms-input").value);
@@ -263,6 +316,13 @@ function submitBorderGuess(val) {
   sendWs({ action: "guess_border", country: clean });
 }
 
+function submitMoviespotGuess(val) {
+  const clean = (val || "").trim();
+  if (!clean) return;
+  $("mv-input").value = "";
+  sendWs({ action: "guess_moviespot", title: clean });
+}
+
 function submitAfficheGuess(val) {
   const clean = (val || "").trim();
   if (!clean) return;
@@ -284,7 +344,10 @@ function connectAndSend(firstPayload) {
       renderRoom(data);
     }
   };
-  ws.onclose = () => clearInterval(timerInterval);
+  ws.onclose = () => {
+    clearInterval(timerInterval);
+    mvPlayer?.stopAndHide();
+  };
 }
 
 function sendWs(payload) {
@@ -341,20 +404,45 @@ function renderRoom(state) {
   const isLobby = state.phase === "lobby";
   $("lobby-panel").classList.toggle("hidden", !isLobby);
   $("borderspot-panel").classList.toggle("hidden", isLobby || state.game_type !== "borderspot");
+  $("moviespot-panel").classList.toggle("hidden", isLobby || state.game_type !== "moviespot");
   $("affichespot-panel").classList.toggle("hidden", isLobby || state.game_type !== "affichespot");
 
+  if (isLobby || state.game_type !== "moviespot") {
+    mvPlayer?.stopAndHide();
+  }
+
   if (isLobby) {
-    const isBorder = state.game_type === "borderspot";
-    $("lobby-title").textContent = isBorder ? "Borderspot" : "Affichespot";
-    $("lobby-desc").textContent = isBorder
-      ? "Tourne le globe 3D et relie le départ à l'arrivée. La difficulté monte automatiquement d'un cran à chaque manche."
-      : "Identifie le film à partir de son affiche floutée et des indices progressifs. Le premier qui trouve avec le moins d'essais gagne.";
-    $("progression-preview").classList.toggle("hidden", !isBorder);
+    const modeInfo = {
+      borderspot: {
+        title: "Borderspot",
+        desc: "Tourne le globe 3D et relie le départ à l'arrivée. La difficulté monte automatiquement d'un cran à chaque manche.",
+      },
+      moviespot: {
+        title: "Moviespot",
+        desc: "Regarde un extrait de bande-annonce (1s, 3s, 6s puis 10s) et trouve le film avant les autres. Choisis une difficulté ou laisse le mode progressif.",
+      },
+      affichespot: {
+        title: "Affichespot",
+        desc: "Identifie le film à partir de son affiche floutée et des indices progressifs. Le premier qui trouve avec le moins d'essais gagne.",
+      },
+    }[state.game_type] || { title: "GSBspot", desc: "" };
+
+    $("lobby-title").textContent = modeInfo.title;
+    $("lobby-desc").textContent = modeInfo.desc;
+    $("progression-preview").classList.toggle("hidden", state.game_type !== "borderspot");
+    $("mv-lobby-options").classList.toggle("hidden", state.game_type !== "moviespot");
+
+    document.querySelectorAll(".diff-pick-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.mvDiff === (state.moviespot_difficulty_mode || "auto"));
+      btn.disabled = !isHost;
+    });
+
     $("btn-start-game").classList.toggle("hidden", !isHost);
     $("lobby-wait-hint").classList.toggle("hidden", isHost);
   }
 
   if (state.borderspot) renderBorderspot(state);
+  if (state.moviespot) renderMoviespot(state);
   if (state.affichespot) renderAffichespot(state);
   renderRoundOver(state);
   renderLeaderboard(state);
@@ -402,13 +490,80 @@ function renderBorderspot(state) {
     trail.appendChild(line);
   }
 
-  // Ensure canvas has valid dimensions right after unhiding
   const shouldFly = lastGlobeRoundKey !== roundKey;
   if (shouldFly) lastGlobeRoundKey = roundKey;
   requestAnimationFrame(() => {
     globe._resize();
     globe.setRoundState(b, shouldFly);
   });
+}
+
+function renderMoviespot(state) {
+  const mv = state.moviespot;
+  $("mv-diff-badge").textContent = mv.difficulty_label || "Moyen";
+
+  document.querySelectorAll("#mv-clue-steps .mv-pill").forEach((pill) => {
+    const step = parseInt(pill.dataset.step, 10);
+    pill.classList.toggle("active", step === mv.stage && !mv.reveal);
+    pill.classList.toggle("unlocked", step <= mv.stage || mv.reveal);
+  });
+
+  const roundKey = `${state.code}_${state.round_number}_${state.round_token}`;
+  mvPlayer?.setRoundState(roundKey, mv.youtube_id, mv.start_seconds, mv.allowed_sec, mv.reveal);
+
+  $("mv-controls-bar").classList.toggle("hidden", mv.reveal);
+  $("mv-broken-btn").classList.toggle("hidden", !mv.can_replace_broken);
+  $("mv-broken-btn-err").classList.toggle("hidden", !mv.can_replace_broken);
+
+  const locked = state.phase !== "playing" || mv.my_solved || mv.my_gave_up;
+  $("mv-guess-controls").classList.toggle("hidden", locked);
+  $("mv-extra-actions").classList.toggle("hidden", locked);
+
+  if (mv.next_sec) {
+    $("mv-skip").classList.remove("hidden");
+    $("mv-skip").textContent = `Indice suivant (${mv.next_sec}s)`;
+  } else {
+    $("mv-skip").classList.add("hidden");
+  }
+
+  // Attempt dots (4 clues)
+  const dots = $("mv-attempt-dots");
+  dots.innerHTML = "";
+  for (let i = 0; i < mv.max_attempts; i++) {
+    const d = document.createElement("span");
+    const att = mv.my_attempts[i];
+    if (att) d.className = `attempt-dot ${att.correct ? "hit" : "miss"}`;
+    else if (i === mv.my_attempts.length && !mv.my_solved && !mv.my_gave_up) d.className = "attempt-dot cur";
+    else d.className = "attempt-dot";
+    dots.appendChild(d);
+  }
+
+  const attList = $("mv-attempts-list");
+  attList.innerHTML = "";
+  if (!mv.my_attempts.length) {
+    attList.innerHTML = `<div class="muted-sm">Clique sur Lire pour regarder l'extrait d'${mv.allowed_sec}s puis propose un titre.</div>`;
+  } else {
+    mv.my_attempts.forEach((a, idx) => {
+      const row = document.createElement("div");
+      row.className = `attempt-row ${a.correct ? "ok" : "bad"}`;
+      const secTag = a.stage_sec ? `<span class="attempt-stage-tag mono">${a.stage_sec}s</span>` : "";
+      row.innerHTML = `<span class="mono">${idx + 1}.</span><span>${escapeHtml(a.guess)}</span>${secTag}`;
+      attList.appendChild(row);
+    });
+  }
+
+  if (mv.reveal && mv.answer) {
+    $("mv-reveal-card").classList.remove("hidden");
+    $("mv-reveal-poster").src = mv.poster_url || "";
+    $("mv-reveal-title").textContent = mv.answer.title_fr;
+    const enBit = mv.answer.title_en !== mv.answer.title_fr ? ` (${mv.answer.title_en})` : "";
+    const genres = (mv.answer.genres || []).join(", ");
+    $("mv-reveal-meta").textContent = `${mv.answer.year}${enBit} · ${mv.answer.director} · ${mv.answer.runtime} · ${genres}`;
+    $("mv-reveal-cast").textContent = mv.answer.cast ? `Casting : ${mv.answer.cast}` : "";
+    $("mv-reveal-tagline").textContent = mv.answer.tagline ? `« ${mv.answer.tagline} »` : "";
+  } else {
+    $("mv-reveal-card").classList.add("hidden");
+  }
 }
 
 function renderAffichespot(state) {
@@ -471,22 +626,25 @@ function renderRoundOver(state) {
   }
   bar.classList.remove("hidden");
   const solvers = state.players.filter((p) => p.solved).sort((a, b) => b.round_score - a.round_score);
+  const hasDiffCycle = state.game_type === "borderspot" || state.game_type === "moviespot";
+
   if (solvers.length) {
     const w = solvers[0];
     const timeStr = w.solve_time_ms ? ` en ${(w.solve_time_ms / 1000).toFixed(1)}s` : "";
     $("round-over-title").textContent = `${w.name} remporte la manche (+${w.round_score} pts)`;
-    const nextHint = state.game_type === "borderspot"
+    const nextHint = hasDiffCycle
       ? `Prochaine difficulté : ${state.next_difficulty_label}`
       : "Prêts pour le prochain film ?";
     $("round-over-sub").textContent = `Trouvé${timeStr}. ${nextHint}`;
   } else {
     $("round-over-title").textContent = "Personne n'a trouvé cette manche";
-    const nextHint = state.game_type === "borderspot"
+    const nextHint = hasDiffCycle
       ? `Prochaine manche : ${state.next_difficulty_label}`
       : "Relancez directement une nouvelle affiche.";
     $("round-over-sub").textContent = nextHint;
   }
-  $("btn-next-round").textContent = state.game_type === "borderspot"
+
+  $("btn-next-round").textContent = hasDiffCycle
     ? `Manche suivante (${state.next_difficulty_label})`
     : "Relancer une manche";
 }
@@ -494,6 +652,8 @@ function renderRoundOver(state) {
 function renderLeaderboard(state) {
   const list = $("players-list");
   list.innerHTML = "";
+  const mvStageSec = [1, 3, 6, 10];
+
   state.players.forEach((p, idx) => {
     const row = document.createElement("div");
     row.className = `player-row ${p.id === state.you_id ? "me" : ""} ${p.solved ? "solved" : ""}`;
@@ -501,13 +661,21 @@ function renderLeaderboard(state) {
     if (state.phase !== "lobby") {
       if (p.solved) {
         const sec = p.solve_time_ms ? `${(p.solve_time_ms / 1000).toFixed(1)}s` : "";
-        status = state.game_type === "borderspot"
-          ? `Terminé · ${sec} · ${p.errors} err.`
-          : `Trouvé · ${p.attempts_count}/6`;
+        if (state.game_type === "borderspot") {
+          status = `Terminé · ${sec} · ${p.errors} err.`;
+        } else if (state.game_type === "moviespot") {
+          const clueSec = mvStageSec[Math.min(Math.max((p.clue_stage || 1) - 1, 0), 3)];
+          status = `Trouvé · extrait ${clueSec}s`;
+        } else {
+          status = `Trouvé · ${p.attempts_count}/6`;
+        }
       } else if (p.gave_up) {
         status = "Abandon";
       } else if (state.game_type === "borderspot") {
         status = `${p.steps_count} essai(s) · ${p.errors} err.`;
+      } else if (state.game_type === "moviespot") {
+        const clueSec = mvStageSec[Math.min(Math.max((p.clue_stage || 1) - 1, 0), 3)];
+        status = `Indice ${clueSec}s · ${p.attempts_count}/4`;
       } else {
         status = `Essai ${p.attempts_count + 1}/6`;
       }

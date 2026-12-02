@@ -1,5 +1,5 @@
 """
-GSBspot — Real-time multiplayer party server (Borderspot + Affichespot).
+GSBspot — Real-time multiplayer party server (Borderspot + Moviespot + Affichespot).
 FastAPI + WebSockets app ready for Render (HTTPS/WSS port 443).
 """
 from __future__ import annotations
@@ -22,7 +22,12 @@ from data.borders import (
     DIFFICULTY_ORDER,
     MICROSTATE_PINS,
 )
-from data.movies import MOVIE_CATALOG
+from data.movies import (
+    MOVIE_CATALOG,
+    TRAILER_CLUE_SECONDS,
+    TRAILER_DIFFICULTY_LABELS,
+    TRAILER_DIFFICULTY_ORDER,
+)
 
 ROOT = pathlib.Path(__file__).resolve().parent
 STATIC_DIR = ROOT / "static"
@@ -32,7 +37,7 @@ ALLOWED_COLORS = {
     "#8b5cf6", "#06b6d4", "#ec4899", "#84cc16",
 }
 
-app = FastAPI(title="GSBspot", version="2.1.0")
+app = FastAPI(title="GSBspot", version="3.0.0")
 
 
 @app.middleware("http")
@@ -57,7 +62,7 @@ class PlayerState:
     visited: list[dict[str, str]] = field(default_factory=list)
     errors: int = 0       # off-course crosses
     detours: int = 0      # short-detour waves
-    # Per-round Affichespot state
+    # Per-round Affichespot / Moviespot state
     attempts: list[dict[str, Any]] = field(default_factory=list)
     clue_stage: int = 1
     # Common per-round state
@@ -81,7 +86,7 @@ class PlayerState:
 @dataclass
 class Room:
     code: str
-    game_type: str  # "borderspot" | "affichespot"
+    game_type: str  # "borderspot" | "moviespot" | "affichespot"
     host_id: str
     players: dict[str, PlayerState] = field(default_factory=dict)
     phase: str = "lobby"  # "lobby" | "playing" | "round_over"
@@ -90,7 +95,7 @@ class Room:
     round_started_at: float = 0.0
     finish_deadline: float | None = None
     first_solver_id: str | None = None
-    # Borderspot round data (progressive difficulty cycle: easy -> medium -> hard -> expert -> impossible -> easy)
+    # Borderspot round data (progressive cycle: easy -> medium -> hard -> expert -> impossible)
     border_round_index: int = 0
     difficulty: str = "easy"
     border_start: str = ""
@@ -98,9 +103,15 @@ class Room:
     border_optimal_path: list[str] = field(default_factory=list)
     border_max_guesses: int = 6
     used_border_pairs: set[tuple[str, str]] = field(default_factory=set)
-    # Affichespot round data
+    # Affichespot & Moviespot shared movie_id
     movie_id: int | None = None
     used_movie_ids: set[int] = field(default_factory=set)
+    # Moviespot (trailer clues 1s -> 3s -> 6s -> 10s)
+    moviespot_round_index: int = 0
+    moviespot_difficulty_mode: str = "auto"  # "auto" | "easy" | "medium" | "hard" | "expert"
+    moviespot_difficulty: str = "easy"
+    used_trailer_ids: set[int] = field(default_factory=set)
+    broken_trailer_ids: set[int] = field(default_factory=set)
     # Background grace timer task
     timer_task: asyncio.Task | None = None
     last_activity: float = field(default_factory=time.time)
@@ -111,8 +122,10 @@ ROOMS: dict[str, Room] = {}
 
 def normalize_game_type(raw: str | None) -> str:
     val = str(raw or "").strip().lower()
-    if val in ("affichespot", "moviespot"):
+    if val == "affichespot":
         return "affichespot"
+    if val == "moviespot":
+        return "moviespot"
     return "borderspot"
 
 
@@ -145,6 +158,12 @@ def country_payload(code: str, status: str | None = None) -> dict[str, Any]:
     return out
 
 
+def next_moviespot_diff(room: Room) -> str:
+    if room.moviespot_difficulty_mode in TRAILER_DIFFICULTY_ORDER:
+        return room.moviespot_difficulty_mode
+    return TRAILER_DIFFICULTY_ORDER[room.moviespot_round_index % len(TRAILER_DIFFICULTY_ORDER)]
+
+
 def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
     viewer = room.players.get(viewer_id)
     now = time.time()
@@ -165,19 +184,32 @@ def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
             "detours": p.detours,
             "steps_count": len(p.visited),
             "attempts_count": len(p.attempts),
+            "clue_stage": p.clue_stage,
         })
 
-    next_diff_key = DIFFICULTY_ORDER[room.border_round_index % len(DIFFICULTY_ORDER)]
+    if room.game_type == "moviespot":
+        cur_diff = room.moviespot_difficulty
+        cur_diff_label = TRAILER_DIFFICULTY_LABELS.get(cur_diff, "Facile")
+        next_diff_key = next_moviespot_diff(room)
+        next_diff_label = TRAILER_DIFFICULTY_LABELS.get(next_diff_key, "Facile")
+    else:
+        cur_diff = room.difficulty
+        cur_diff_label = DIFFICULTY_LABELS.get(cur_diff, "Facile")
+        next_diff_key = DIFFICULTY_ORDER[room.border_round_index % len(DIFFICULTY_ORDER)]
+        next_diff_label = DIFFICULTY_LABELS.get(next_diff_key, "Facile")
+
     payload: dict[str, Any] = {
         "type": "room_state",
         "code": room.code,
         "game_type": room.game_type,
-        "difficulty": room.difficulty,
-        "difficulty_label": DIFFICULTY_LABELS.get(room.difficulty, "Facile"),
+        "difficulty": cur_diff,
+        "difficulty_label": cur_diff_label,
         "next_difficulty": next_diff_key,
-        "next_difficulty_label": DIFFICULTY_LABELS.get(next_diff_key, "Facile"),
+        "next_difficulty_label": next_diff_label,
+        "moviespot_difficulty_mode": room.moviespot_difficulty_mode,
         "phase": room.phase,
         "round_number": room.round_number,
+        "round_token": room.round_token,
         "host_id": room.host_id,
         "you_id": viewer_id,
         "players": players_list,
@@ -231,6 +263,44 @@ def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
                     "tagline": movie.tagline,
                 }
             payload["affichespot"] = affiche_data
+
+    if room.game_type == "moviespot" and room.phase in ("playing", "round_over") and room.movie_id is not None:
+        movie = MOVIE_CATALOG.by_id.get(room.movie_id)
+        if movie:
+            reveal = room.phase == "round_over" or (viewer is not None and (viewer.solved or viewer.gave_up))
+            stage = min(max(viewer.clue_stage if viewer else 1, 1), len(TRAILER_CLUE_SECONDS))
+            allowed_sec = TRAILER_CLUE_SECONDS[stage - 1]
+            next_sec = TRAILER_CLUE_SECONDS[stage] if stage < len(TRAILER_CLUE_SECONDS) else None
+            mv_data: dict[str, Any] = {
+                "youtube_id": movie.youtube_id,
+                "start_seconds": movie.trailer_start,
+                "clue_steps": list(TRAILER_CLUE_SECONDS),
+                "max_attempts": len(TRAILER_CLUE_SECONDS),
+                "stage": stage,
+                "allowed_sec": allowed_sec,
+                "next_sec": next_sec,
+                "difficulty": room.moviespot_difficulty,
+                "difficulty_label": TRAILER_DIFFICULTY_LABELS.get(room.moviespot_difficulty, "Moyen"),
+                "my_attempts": viewer.attempts if viewer else [],
+                "my_solved": viewer.solved if viewer else False,
+                "my_gave_up": viewer.gave_up if viewer else False,
+                "reveal": reveal,
+                "can_replace_broken": room.phase == "playing" and room.first_solver_id is None,
+                "nobody_found": room.phase == "round_over" and all(not p.solved for p in room.players.values()),
+            }
+            if reveal:
+                mv_data["poster_url"] = f"/api/poster/{room.code}/{room.round_token}/0"
+                mv_data["answer"] = {
+                    "title_fr": movie.title_fr,
+                    "title_en": movie.title_en,
+                    "year": movie.year,
+                    "director": movie.director,
+                    "genres": movie.genres,
+                    "runtime": movie.runtime,
+                    "cast": movie.cast,
+                    "tagline": movie.tagline,
+                }
+            payload["moviespot"] = mv_data
 
     return payload
 
@@ -297,9 +367,10 @@ def check_all_players_done(room: Room) -> bool:
     return bool(room.players) and all(p.solved or p.gave_up for p in room.players.values())
 
 
-async def start_new_round(room: Room) -> None:
+async def start_new_round(room: Room, replace_broken: bool = False) -> None:
     cancel_room_timer(room)
-    room.round_number += 1
+    if not replace_broken:
+        room.round_number += 1
     room.round_token = secrets.token_urlsafe(8)
     room.round_started_at = time.time()
     room.first_solver_id = None
@@ -309,7 +380,6 @@ async def start_new_round(room: Room) -> None:
         p.reset_for_round()
 
     if room.game_type == "borderspot":
-        # Progressive difficulty cycle: Easy -> Medium -> Hard -> Expert -> Impossible -> Easy...
         room.difficulty = DIFFICULTY_ORDER[room.border_round_index % len(DIFFICULTY_ORDER)]
         room.border_round_index += 1
 
@@ -321,6 +391,30 @@ async def start_new_round(room: Room) -> None:
         room.used_border_pairs.add((s, e))
         if len(room.used_border_pairs) > 500:
             room.used_border_pairs.clear()
+
+    elif room.game_type == "moviespot":
+        if replace_broken and room.movie_id is not None:
+            room.broken_trailer_ids.add(room.movie_id)
+        else:
+            if room.moviespot_difficulty_mode in TRAILER_DIFFICULTY_ORDER:
+                room.moviespot_difficulty = room.moviespot_difficulty_mode
+            else:
+                room.moviespot_difficulty = TRAILER_DIFFICULTY_ORDER[
+                    room.moviespot_round_index % len(TRAILER_DIFFICULTY_ORDER)
+                ]
+                room.moviespot_round_index += 1
+
+        exclude = room.used_trailer_ids | room.broken_trailer_ids
+        movie = MOVIE_CATALOG.pick_random_trailer(
+            difficulty=room.moviespot_difficulty,
+            exclude_ids=exclude,
+        )
+        room.movie_id = movie.id
+        room.used_trailer_ids.add(movie.id)
+        usable = max(1, len(MOVIE_CATALOG.trailer_movies) - len(room.broken_trailer_ids))
+        if len(room.used_trailer_ids) >= usable:
+            room.used_trailer_ids.clear()
+
     else:
         movie = MOVIE_CATALOG.pick_random(exclude_ids=room.used_movie_ids)
         room.movie_id = movie.id
@@ -472,6 +566,89 @@ async def handle_affichespot_guess(room: Room, player: PlayerState, raw_guess: s
         await broadcast_room(room)
 
 
+async def handle_moviespot_guess(room: Room, player: PlayerState, raw_guess: str, skip: bool = False) -> None:
+    if room.phase != "playing" or player.solved or player.gave_up or room.movie_id is None:
+        return
+    movie = MOVIE_CATALOG.by_id.get(room.movie_id)
+    if not movie:
+        return
+
+    max_stages = len(TRAILER_CLUE_SECONDS)
+    cur_stage = min(max(player.clue_stage, 1), max_stages)
+    cur_sec = TRAILER_CLUE_SECONDS[cur_stage - 1]
+
+    if skip:
+        if cur_stage >= max_stages:
+            player.gave_up = True
+            await send_toast(player, "warn", "Dernier indice atteint — réponse révélée")
+            if check_all_players_done(room):
+                await conclude_round(room)
+            else:
+                await broadcast_room(room)
+            return
+        next_sec = TRAILER_CLUE_SECONDS[cur_stage]
+        player.attempts.append({
+            "guess": f"Indice suivant ({next_sec}s)",
+            "correct": False,
+            "skipped": True,
+            "stage_sec": cur_sec,
+        })
+        player.clue_stage = cur_stage + 1
+        await send_toast(player, "info", f"Extrait débloqué : {next_sec} secondes")
+        await broadcast_room(room)
+        return
+
+    guess_clean = raw_guess.strip()
+    if not guess_clean:
+        return
+
+    if MOVIE_CATALOG.matches_guess(movie, guess_clean):
+        elapsed_ms = int((time.time() - room.round_started_at) * 1000)
+        player.attempts.append({"guess": movie.title_fr, "correct": True, "stage_sec": cur_sec})
+        player.solved = True
+        player.solve_time_ms = elapsed_ms
+
+        is_first = room.first_solver_id is None
+        if is_first:
+            room.first_solver_id = player.player_id
+
+        stage_scores = {1: 1200, 2: 900, 3: 650, 4: 400}
+        base = stage_scores.get(cur_stage, 400)
+        first_bonus = 250 if (is_first and len(room.players) > 1) else 0
+        score = base + first_bonus
+
+        player.round_score = score
+        player.total_score += score
+
+        await broadcast_event(
+            room,
+            "success",
+            f"{player.name} a trouvé avec l'extrait de {cur_sec}s (+{score} pts)",
+        )
+        if check_all_players_done(room):
+            await conclude_round(room)
+        else:
+            if is_first:
+                await schedule_finish_countdown(room, 15)
+            await broadcast_room(room)
+        return
+
+    # Wrong guess
+    player.attempts.append({"guess": guess_clean, "correct": False, "stage_sec": cur_sec})
+    if len(player.attempts) >= max_stages or cur_stage >= max_stages:
+        player.gave_up = True
+        await send_toast(player, "warn", f"Non : « {guess_clean} » — plus d'essais, réponse révélée")
+        if check_all_players_done(room):
+            await conclude_round(room)
+        else:
+            await broadcast_room(room)
+    else:
+        next_sec = TRAILER_CLUE_SECONDS[cur_stage]
+        player.clue_stage = cur_stage + 1
+        await send_toast(player, "error", f"Non : « {guess_clean} » — extrait {next_sec}s débloqué")
+        await broadcast_room(room)
+
+
 # --- HTTP Endpoints ---
 
 @app.get("/health")
@@ -481,6 +658,7 @@ async def health() -> dict[str, Any]:
         "rooms": len(ROOMS),
         "countries": len(BORDER_GRAPH.countries),
         "movies": len(MOVIE_CATALOG.movies),
+        "trailers": len(MOVIE_CATALOG.trailer_movies),
     }
 
 
@@ -559,9 +737,22 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                 cancel_room_timer(current_room)
                 await broadcast_room(current_room)
 
+            elif action == "set_moviespot_difficulty" and current_room:
+                if player_id != current_room.host_id:
+                    continue
+                mode = str(msg.get("difficulty", "auto")).strip().lower()
+                if mode == "auto" or mode in TRAILER_DIFFICULTY_ORDER:
+                    current_room.moviespot_difficulty_mode = mode
+                    await broadcast_room(current_room)
+
             elif action == "start_round" and current_room:
                 if player_id == current_room.host_id or current_room.phase == "round_over":
                     await start_new_round(current_room)
+
+            elif action == "skip_broken_trailer" and current_room and current_room.game_type == "moviespot":
+                if current_room.phase == "playing" and current_room.first_solver_id is None:
+                    await broadcast_event(current_room, "warn", "Trailer indisponible — chargement d'un autre film")
+                    await start_new_round(current_room, replace_broken=True)
 
             elif action == "guess_border" and current_room and current_room.game_type == "borderspot":
                 player = current_room.players.get(player_id)
@@ -578,6 +769,16 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                 if player:
                     await handle_affichespot_guess(current_room, player, "", skip=True)
 
+            elif action == "guess_moviespot" and current_room and current_room.game_type == "moviespot":
+                player = current_room.players.get(player_id)
+                if player:
+                    await handle_moviespot_guess(current_room, player, str(msg.get("title", "")), skip=False)
+
+            elif action == "skip_moviespot_clue" and current_room and current_room.game_type == "moviespot":
+                player = current_room.players.get(player_id)
+                if player:
+                    await handle_moviespot_guess(current_room, player, "", skip=True)
+
             elif action == "give_up" and current_room:
                 player = current_room.players.get(player_id)
                 if player and current_room.phase == "playing" and not player.solved and not player.gave_up:
@@ -593,6 +794,7 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                     p.total_score = 0
                     p.rounds_won = 0
                 current_room.border_round_index = 0
+                current_room.moviespot_round_index = 0
                 await broadcast_room(current_room)
 
     except WebSocketDisconnect:

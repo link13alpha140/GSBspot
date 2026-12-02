@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=3" />
+  <link rel="stylesheet" href="/static/style.css?v=4" />
 </head>
 <body>
   <div id="toast-container"></div>
@@ -38,7 +38,7 @@
     <section class="games-grid">
       <button type="button" class="game-tile selected" data-game="borderspot" id="card-borderspot">
         <div class="tile-banner">
-          <img src="/static/img/borderspot.jpg?v=3" alt="Borderspot" loading="eager" />
+          <img src="/static/img/borderspot.jpg?v=4" alt="Borderspot" loading="eager" />
           <span class="tile-pill">6 200+ trajets</span>
           <span class="tile-selected-badge">Sélectionné</span>
         </div>
@@ -48,15 +48,27 @@
         </div>
       </button>
 
+      <button type="button" class="game-tile" data-game="moviespot" id="card-moviespot">
+        <div class="tile-banner">
+          <img src="/static/img/moviespot.jpg?v=4" alt="Moviespot" loading="eager" />
+          <span class="tile-pill">520+ trailers</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Moviespot</h2>
+          <p>Reconnais le film à partir de courts extraits de bande-annonce : 1s, 3s, 6s puis 10s.</p>
+        </div>
+      </button>
+
       <button type="button" class="game-tile" data-game="affichespot" id="card-affichespot">
         <div class="tile-banner">
-          <img src="/static/img/affichespot.jpg?v=3" alt="Affichespot" loading="eager" />
+          <img src="/static/img/affichespot.jpg?v=4" alt="Affichespot" loading="eager" />
           <span class="tile-pill">540+ films</span>
           <span class="tile-selected-badge">Sélectionné</span>
         </div>
         <div class="tile-body">
           <h2>Affichespot</h2>
-          <p>Devine le film à partir de son affiche floutée et d'indices progressifs. Le plus rapide en moins d'essais gagne.</p>
+          <p>Devine le film à partir de son affiche floutée et d'indices progressifs. Le plus rapide gagne.</p>
         </div>
       </button>
     </section>
@@ -101,6 +113,7 @@
 
       <nav class="mode-switch" id="game-switcher">
         <button class="mode-btn" data-switch="borderspot">Borderspot</button>
+        <button class="mode-btn" data-switch="moviespot">Moviespot</button>
         <button class="mode-btn" data-switch="affichespot">Affichespot</button>
       </nav>
 
@@ -122,6 +135,7 @@
           <span id="lobby-kicker" class="kicker">SALON PRIVÉ</span>
           <h2 id="lobby-title">Borderspot</h2>
           <p id="lobby-desc" class="muted">Envoie le lien de la room à tes potes puis lance la première manche.</p>
+
           <div id="progression-preview" class="progression-strip">
             <span class="step-pill active">Facile</span>
             <span class="step-sep">/</span>
@@ -133,6 +147,26 @@
             <span class="step-sep">/</span>
             <span class="step-pill">Impossible</span>
           </div>
+
+          <div id="mv-lobby-options" class="mv-lobby-options hidden">
+            <div class="progression-strip">
+              <span class="step-pill active mono">1s</span>
+              <span class="step-sep">→</span>
+              <span class="step-pill mono">3s</span>
+              <span class="step-sep">→</span>
+              <span class="step-pill mono">6s</span>
+              <span class="step-sep">→</span>
+              <span class="step-pill mono">10s</span>
+            </div>
+            <div class="mv-diff-picker" id="mv-diff-picker">
+              <button type="button" class="diff-pick-btn active" data-mv-diff="auto">Auto (Progressif)</button>
+              <button type="button" class="diff-pick-btn" data-mv-diff="easy">Facile</button>
+              <button type="button" class="diff-pick-btn" data-mv-diff="medium">Moyen</button>
+              <button type="button" class="diff-pick-btn" data-mv-diff="hard">Difficile</button>
+              <button type="button" class="diff-pick-btn" data-mv-diff="expert">Expert</button>
+            </div>
+          </div>
+
           <div class="lobby-actions">
             <button id="btn-start-game" class="btn btn-primary">Lancer la manche</button>
             <button id="btn-copy-link-lobby" class="btn btn-secondary">Copier le lien</button>
@@ -193,6 +227,89 @@
           <div class="panel trail-panel">
             <div class="section-label">Propositions</div>
             <div id="bs-trail" class="chips-row"></div>
+          </div>
+        </div>
+
+        <!-- MOVIESPOT (TRAILER CLUES 1s -> 3s -> 6s -> 10s) -->
+        <div id="moviespot-panel" class="arena hidden">
+          <div class="panel mv-header">
+            <div class="mv-header-left">
+              <span id="mv-diff-badge" class="diff-badge">Facile</span>
+              <span class="muted-sm">Observe la scène, les décors et le style visuel</span>
+            </div>
+            <div id="mv-clue-steps" class="mv-clue-pills">
+              <span class="mv-pill mono active" data-step="1">1s</span>
+              <span class="mv-pill mono" data-step="2">3s</span>
+              <span class="mv-pill mono" data-step="3">6s</span>
+              <span class="mv-pill mono" data-step="4">10s</span>
+            </div>
+          </div>
+
+          <div class="panel mv-player-panel">
+            <div id="mv-screen" class="mv-screen">
+              <div class="mv-yt-crop">
+                <div id="mv-yt-host"></div>
+              </div>
+              <div id="mv-curtain" class="mv-curtain">
+                <button id="mv-curtain-btn" type="button" class="mv-play-hero">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+                  <span id="mv-curtain-btn-label">Lire l'extrait (1s)</span>
+                </button>
+                <p id="mv-curtain-text" class="muted-sm">Indice disponible : 1 seconde</p>
+                <div id="mv-error-box" class="mv-error-box hidden">
+                  <button id="mv-broken-btn-err" type="button" class="btn btn-secondary">Changer de film</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mv-controls-bar" id="mv-controls-bar">
+              <button id="mv-play-btn" type="button" class="btn btn-primary mv-play-btn">Lire (1s)</button>
+              <div class="mv-progress-wrap">
+                <div class="mv-progress-track">
+                  <div id="mv-progress-fill" class="mv-progress-fill"></div>
+                </div>
+                <span id="mv-time-label" class="mv-time-label mono">0.0s / 1s</span>
+              </div>
+              <div class="mv-audio-wrap">
+                <button id="mv-mute-btn" type="button" class="icon-btn" title="Couper le son">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                </button>
+                <input id="mv-volume" type="range" min="0" max="100" value="80" class="mv-volume" aria-label="Volume" />
+              </div>
+              <button id="mv-broken-btn" type="button" class="text-btn mv-broken-link" title="Passer si la vidéo YouTube ne se lance pas">Vidéo bloquée ?</button>
+            </div>
+          </div>
+
+          <div id="mv-reveal-card" class="panel mv-reveal-card hidden">
+            <img id="mv-reveal-poster" class="mv-reveal-poster" alt="Affiche du film" />
+            <div class="mv-reveal-info">
+              <span class="kicker">FILM RÉVÉLÉ</span>
+              <h3 id="mv-reveal-title"></h3>
+              <p id="mv-reveal-meta" class="muted"></p>
+              <p id="mv-reveal-cast" class="muted-sm"></p>
+              <p id="mv-reveal-tagline" class="mv-reveal-tagline"></p>
+            </div>
+          </div>
+
+          <div class="panel guess-bar" id="mv-guess-controls">
+            <div class="ac-wrap">
+              <input id="mv-input" type="text" placeholder="Cherche le titre du film (FR ou EN)…" autocomplete="off" />
+              <div id="mv-dropdown" class="ac-dropdown hidden"></div>
+            </div>
+            <button id="mv-submit" class="btn btn-primary">Valider</button>
+          </div>
+
+          <div class="secondary-actions" id="mv-extra-actions">
+            <button id="mv-skip" class="btn btn-secondary">Indice suivant (3s)</button>
+            <button id="mv-giveup" class="btn btn-ghost-danger">Abandonner</button>
+          </div>
+
+          <div class="panel attempts-panel">
+            <div class="clues-head">
+              <span class="section-label">Essais</span>
+              <div id="mv-attempt-dots" class="attempt-dots"></div>
+            </div>
+            <div id="mv-attempts-list" class="attempts-list"></div>
           </div>
         </div>
 
@@ -261,7 +378,8 @@
     </div>
   </main>
 
-  <script src="/static/globe.js?v=3"></script>
-  <script src="/static/app.js?v=3"></script>
+  <script src="/static/globe.js?v=4"></script>
+  <script src="/static/moviespot_player.js?v=4"></script>
+  <script src="/static/app.js?v=4"></script>
 </body>
 </html>
