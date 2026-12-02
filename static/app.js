@@ -52,6 +52,7 @@ async function init() {
   }
 
   globe = new BorderspotGlobe($("globe-canvas"));
+  wireEvents();
 
   const [cRes, mRes, gRes] = await Promise.all([
     fetch("/api/catalog/countries").then((r) => r.json()).catch(() => []),
@@ -61,8 +62,6 @@ async function init() {
   countriesCatalog = cRes;
   moviesCatalog = mRes;
   if (gRes) globe.loadGeoJson(gRes);
-
-  wireEvents();
 
   if (match && $("player-name").value.trim()) {
     connectAndSend({

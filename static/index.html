@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/style.css?v=3" />
 </head>
 <body>
   <div id="toast-container"></div>
@@ -37,25 +37,27 @@
 
     <section class="games-grid">
       <button type="button" class="game-tile selected" data-game="borderspot" id="card-borderspot">
-        <div class="tile-head">
-          <span class="tile-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          </span>
-          <span class="tile-meta">6 200+ trajets</span>
+        <div class="tile-banner">
+          <img src="/static/img/borderspot.jpg?v=3" alt="Borderspot" loading="eager" />
+          <span class="tile-pill">6 200+ trajets</span>
+          <span class="tile-selected-badge">Sélectionné</span>
         </div>
-        <h2>Borderspot</h2>
-        <p>Relie deux pays par frontières terrestres sur le globe 3D. Difficulté progressive à chaque manche.</p>
+        <div class="tile-body">
+          <h2>Borderspot</h2>
+          <p>Relie deux pays par frontières terrestres sur le globe 3D. Difficulté progressive à chaque manche.</p>
+        </div>
       </button>
 
       <button type="button" class="game-tile" data-game="affichespot" id="card-affichespot">
-        <div class="tile-head">
-          <span class="tile-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18"/><path d="M17 3v18"/><path d="M3 8h4"/><path d="M3 16h4"/><path d="M17 8h4"/><path d="M17 16h4"/></svg>
-          </span>
-          <span class="tile-meta">540+ films</span>
+        <div class="tile-banner">
+          <img src="/static/img/affichespot.jpg?v=3" alt="Affichespot" loading="eager" />
+          <span class="tile-pill">540+ films</span>
+          <span class="tile-selected-badge">Sélectionné</span>
         </div>
-        <h2>Affichespot</h2>
-        <p>Devine le film à partir de son affiche floutée et d'indices progressifs. Le plus rapide en moins d'essais gagne.</p>
+        <div class="tile-body">
+          <h2>Affichespot</h2>
+          <p>Devine le film à partir de son affiche floutée et d'indices progressifs. Le plus rapide en moins d'essais gagne.</p>
+        </div>
       </button>
     </section>
 
@@ -259,7 +261,7 @@
     </div>
   </main>
 
-  <script src="/static/globe.js"></script>
-  <script src="/static/app.js"></script>
+  <script src="/static/globe.js?v=3"></script>
+  <script src="/static/app.js?v=3"></script>
 </body>
 </html>
