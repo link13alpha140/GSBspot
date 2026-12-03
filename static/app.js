@@ -9,6 +9,9 @@ let ws = null;
 let roomState = null;
 let countriesCatalog = [];
 let moviesCatalog = [];
+let flagsCatalog = [];
+let lastFlagUrl = "";
+let lastFlagNextRadiusNorm = 0.0375;
 let globe = null;
 let mvPlayer = null;
 let timerInterval = null;
@@ -72,13 +75,15 @@ async function init() {
 
   wireEvents();
 
-  const [cRes, mRes, gRes] = await Promise.all([
+  const [cRes, mRes, fRes, gRes] = await Promise.all([
     fetch("/api/catalog/countries").then((r) => r.json()).catch(() => []),
     fetch("/api/catalog/movies").then((r) => r.json()).catch(() => []),
+    fetch("/api/catalog/flags").then((r) => r.json()).catch(() => []),
     fetch("/static/world.geojson").then((r) => r.json()).catch(() => null),
   ]);
   countriesCatalog = cRes;
   moviesCatalog = mRes;
+  flagsCatalog = fRes;
   if (gRes) globe.loadGeoJson(gRes);
 
   if (match && $("player-name").value.trim()) {
@@ -191,6 +196,10 @@ function wireEvents() {
     btn.onclick = () => sendWs({ action: "set_moviespot_difficulty", difficulty: btn.dataset.mvDiff });
   });
 
+  document.querySelectorAll(".fs-diff-btn").forEach((btn) => {
+    btn.onclick = () => sendWs({ action: "set_flag_difficulty", difficulty: btn.dataset.fsDiff });
+  });
+
   $("btn-start-game").onclick = () => sendWs({ action: "start_round" });
   $("btn-next-round").onclick = () => sendWs({ action: "start_round" });
   $("btn-reset-scores").onclick = () => sendWs({ action: "reset_scores" });
@@ -248,6 +257,62 @@ function wireEvents() {
   $("ms-submit").onclick = () => submitAfficheGuess($("ms-input").value);
   $("ms-skip").onclick = () => sendWs({ action: "skip_affiche_clue" });
   $("ms-giveup").onclick = () => sendWs({ action: "give_up" });
+
+  // Flagspot scratch-off stage & country autocomplete
+  wireAutocomplete(
+    $("fs-input"),
+    $("fs-dropdown"),
+    () => flagsCatalog.map((f) => ({
+      label: f.name_fr,
+      sub: f.name_en !== f.name_fr ? `${f.name_en} · ${f.region}` : f.region,
+      value: f.name_fr,
+      search: normalize(`${f.name_fr} ${f.name_en} ${f.code}`),
+    })),
+    (val) => submitFlagGuess(val),
+  );
+  $("fs-submit").onclick = () => submitFlagGuess($("fs-input").value);
+  $("fs-giveup").onclick = () => sendWs({ action: "give_up" });
+
+  const fsStage = $("fs-stage");
+  const fsCursor = $("fs-cursor");
+  const isFlagPeekable = () => {
+    const fs = roomState?.flagspot;
+    return Boolean(
+      roomState &&
+      roomState.game_type === "flagspot" &&
+      roomState.phase === "playing" &&
+      fs && !fs.reveal && !fs.my_solved && !fs.my_gave_up && !fs.fully_revealed
+    );
+  };
+  const updateCursorAt = (clientX, clientY) => {
+    if (!isFlagPeekable()) {
+      fsCursor.classList.add("hidden");
+      return;
+    }
+    const rect = fsStage.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const diameter = Math.max(18, lastFlagNextRadiusNorm * 2 * rect.width);
+    fsCursor.style.width = `${diameter}px`;
+    fsCursor.style.height = `${diameter}px`;
+    fsCursor.style.left = `${x}px`;
+    fsCursor.style.top = `${y}px`;
+    fsCursor.classList.remove("hidden");
+  };
+  fsStage.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse") updateCursorAt(e.clientX, e.clientY);
+  });
+  fsStage.addEventListener("pointerleave", () => fsCursor.classList.add("hidden"));
+  fsStage.addEventListener("contextmenu", (e) => e.preventDefault());
+  fsStage.addEventListener("click", (e) => {
+    if (!isFlagPeekable()) return;
+    const rect = fsStage.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    sendWs({ action: "flag_peek", x: nx, y: ny });
+  });
 }
 
 function wireAutocomplete(input, dropdown, getItems, onSelect) {
@@ -331,6 +396,13 @@ function submitAfficheGuess(val) {
   sendWs({ action: "guess_affiche", title: clean });
 }
 
+function submitFlagGuess(val) {
+  const clean = (val || "").trim();
+  if (!clean) return;
+  $("fs-input").value = "";
+  sendWs({ action: "guess_flag", country: clean });
+}
+
 function connectAndSend(firstPayload) {
   if (ws) ws.close();
   const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
@@ -407,6 +479,7 @@ function renderRoom(state) {
   $("borderspot-panel").classList.toggle("hidden", isLobby || state.game_type !== "borderspot");
   $("moviespot-panel").classList.toggle("hidden", isLobby || state.game_type !== "moviespot");
   $("affichespot-panel").classList.toggle("hidden", isLobby || state.game_type !== "affichespot");
+  $("flagspot-panel").classList.toggle("hidden", isLobby || state.game_type !== "flagspot");
 
   if (isLobby || state.game_type !== "moviespot") {
     mvPlayer?.stopAndHide();
@@ -426,15 +499,24 @@ function renderRoom(state) {
         title: "Affichespot",
         desc: "Identifie le film à partir de son affiche floutée et des indices progressifs. Le premier qui trouve avec le moins d'essais gagne.",
       },
+      flagspot: {
+        title: "Flagspot",
+        desc: "Gratte le moins possible de la carte pour identifier le drapeau caché en 5 essais max. Chaque clic révèle un cercle un peu plus grand.",
+      },
     }[state.game_type] || { title: "GSBspot", desc: "" };
 
     $("lobby-title").textContent = modeInfo.title;
     $("lobby-desc").textContent = modeInfo.desc;
     $("progression-preview").classList.toggle("hidden", state.game_type !== "borderspot");
     $("mv-lobby-options").classList.toggle("hidden", state.game_type !== "moviespot");
+    $("fs-lobby-options").classList.toggle("hidden", state.game_type !== "flagspot");
 
     document.querySelectorAll(".diff-pick-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.mvDiff === (state.moviespot_difficulty_mode || "auto"));
+      btn.disabled = !isHost;
+    });
+    document.querySelectorAll(".fs-diff-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.fsDiff === (state.flag_difficulty_mode || "auto"));
       btn.disabled = !isHost;
     });
 
@@ -445,6 +527,7 @@ function renderRoom(state) {
   if (state.borderspot) renderBorderspot(state);
   if (state.moviespot) renderMoviespot(state);
   if (state.affichespot) renderAffichespot(state);
+  if (state.flagspot) renderFlagspot(state);
   renderRoundOver(state);
   renderLeaderboard(state);
 }
@@ -619,6 +702,90 @@ function renderAffichespot(state) {
   }
 }
 
+function renderFlagspot(state) {
+  const fs = state.flagspot;
+  lastFlagNextRadiusNorm = fs.next_radius_norm || 0.0375;
+
+  $("fs-diff-badge").textContent = fs.difficulty_label || "Facile";
+  $("fs-score-badge").textContent = fs.reveal ? "Manche terminée" : `${fs.potential_score} pts potentiels`;
+  $("fs-peeks-badge").textContent = fs.peeks_count === 0
+    ? "1er clic gratuit"
+    : `${fs.peeks_count} clic${fs.peeks_count > 1 ? "s" : ""}`;
+  $("fs-pct-badge").textContent = `${Number(fs.revealed_pct || 0).toFixed(1)}% révélé`;
+
+  // Smooth flicker-free image swap
+  if (fs.flag_url && fs.flag_url !== lastFlagUrl) {
+    lastFlagUrl = fs.flag_url;
+    const pre = new Image();
+    pre.onload = () => {
+      if (lastFlagUrl === fs.flag_url) {
+        $("fs-flag-img").src = fs.flag_url;
+      }
+    };
+    pre.src = fs.flag_url;
+  }
+
+  const locked = state.phase !== "playing" || fs.my_solved || fs.my_gave_up || fs.reveal;
+  $("fs-stage").classList.toggle("locked", locked || fs.fully_revealed);
+  $("fs-empty-hint").classList.toggle("hidden", fs.peeks_count > 0 || locked);
+  if (locked || fs.fully_revealed) {
+    $("fs-cursor").classList.add("hidden");
+  } else if (!$("fs-cursor").classList.contains("hidden")) {
+    const rect = $("fs-stage").getBoundingClientRect();
+    if (rect.width > 0) {
+      const d = Math.max(18, lastFlagNextRadiusNorm * 2 * rect.width);
+      $("fs-cursor").style.width = `${d}px`;
+      $("fs-cursor").style.height = `${d}px`;
+    }
+  }
+
+  if (locked) {
+    $("fs-next-size-hint").textContent = fs.my_solved ? "Bien joué !" : "Drapeau révélé";
+  } else if (fs.fully_revealed) {
+    $("fs-next-size-hint").textContent = "Drapeau entièrement découvert — propose le pays !";
+  } else if (fs.first_peek_free) {
+    $("fs-next-size-hint").textContent = "Prochain point : rayon 24px (1er clic gratuit)";
+  } else {
+    $("fs-next-size-hint").textContent = `Prochain point : rayon ${fs.next_radius_px}px (plus grand à chaque clic)`;
+  }
+
+  const dots = $("fs-attempt-dots");
+  dots.innerHTML = "";
+  for (let i = 0; i < fs.max_attempts; i++) {
+    const d = document.createElement("span");
+    const att = fs.my_attempts[i];
+    if (att) d.className = `attempt-dot ${att.correct ? "hit" : "miss"}`;
+    else if (i === fs.my_attempts.length && !locked) d.className = "attempt-dot cur";
+    else d.className = "attempt-dot";
+    dots.appendChild(d);
+  }
+
+  $("fs-controls").classList.toggle("hidden", locked);
+
+  const attList = $("fs-attempts-list");
+  attList.innerHTML = "";
+  if (!fs.my_attempts.length) {
+    attList.innerHTML = `<div class="muted-sm">Clique sur la carte pour gratter un premier morceau, puis propose le pays.</div>`;
+  } else {
+    fs.my_attempts.forEach((a, idx) => {
+      const row = document.createElement("div");
+      row.className = `attempt-row ${a.correct ? "ok" : "bad"}`;
+      row.innerHTML = `<span class="mono">${idx + 1}.</span><span>${escapeHtml(a.guess)}</span>`;
+      attList.appendChild(row);
+    });
+  }
+
+  if (fs.reveal && fs.answer) {
+    $("fs-reveal-box").classList.remove("hidden");
+    const enBit = fs.answer.name_en && fs.answer.name_en !== fs.answer.name_fr ? ` (${fs.answer.name_en})` : "";
+    $("fs-reveal-title").textContent = `${fs.answer.name_fr}${enBit}`;
+    const bits = [fs.answer.region, fs.answer.capital ? `Capitale : ${fs.answer.capital}` : ""].filter(Boolean);
+    $("fs-reveal-meta").textContent = bits.join(" · ");
+  } else {
+    $("fs-reveal-box").classList.add("hidden");
+  }
+}
+
 function renderRoundOver(state) {
   const bar = $("round-over-bar");
   if (state.phase !== "round_over") {
@@ -627,7 +794,7 @@ function renderRoundOver(state) {
   }
   bar.classList.remove("hidden");
   const solvers = state.players.filter((p) => p.solved).sort((a, b) => b.round_score - a.round_score);
-  const hasDiffCycle = state.game_type === "borderspot" || state.game_type === "moviespot";
+  const hasDiffCycle = state.game_type === "borderspot" || state.game_type === "moviespot" || state.game_type === "flagspot";
 
   if (solvers.length) {
     const w = solvers[0];
@@ -667,6 +834,8 @@ function renderLeaderboard(state) {
         } else if (state.game_type === "moviespot") {
           const clueSec = mvStageSec[Math.min(Math.max((p.clue_stage || 1) - 1, 0), 3)];
           status = `Trouvé · extrait ${clueSec}s`;
+        } else if (state.game_type === "flagspot") {
+          status = `Trouvé · ${Number(p.revealed_pct || 0).toFixed(1)}% révélé`;
         } else {
           status = `Trouvé · ${p.attempts_count}/6`;
         }
@@ -677,6 +846,8 @@ function renderLeaderboard(state) {
       } else if (state.game_type === "moviespot") {
         const clueSec = mvStageSec[Math.min(Math.max((p.clue_stage || 1) - 1, 0), 3)];
         status = `Indice ${clueSec}s · ${p.attempts_count}/4`;
+      } else if (state.game_type === "flagspot") {
+        status = `${p.peeks_count || 0} clic(s) · ${Number(p.revealed_pct || 0).toFixed(1)}% · ${p.attempts_count}/5`;
       } else {
         status = `Essai ${p.attempts_count + 1}/6`;
       }

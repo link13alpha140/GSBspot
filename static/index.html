@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://www.youtube.com">
   <link rel="preconnect" href="https://i.ytimg.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=5" />
+  <link rel="stylesheet" href="/static/style.css?v=6" />
 </head>
 <body>
   <div id="toast-container"></div>
@@ -64,13 +64,25 @@
 
       <button type="button" class="game-tile" data-game="affichespot" id="card-affichespot">
         <div class="tile-banner">
-          <img src="/static/img/affichespot.jpg?v=4" alt="Affichespot" loading="eager" />
+          <img src="/static/img/affichespot.jpg?v=6" alt="Affichespot" loading="eager" />
           <span class="tile-pill">540+ films</span>
           <span class="tile-selected-badge">Sélectionné</span>
         </div>
         <div class="tile-body">
           <h2>Affichespot</h2>
           <p>Devine le film à partir de son affiche floutée et d'indices progressifs. Le plus rapide gagne.</p>
+        </div>
+      </button>
+
+      <button type="button" class="game-tile" data-game="flagspot" id="card-flagspot">
+        <div class="tile-banner">
+          <img src="/static/img/flagspot.jpg?v=6" alt="Flagspot" loading="eager" />
+          <span class="tile-pill">194 drapeaux</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Flagspot</h2>
+          <p>Gratte le moins possible de la carte pour reconnaître le drapeau en 5 essais max. Chaque clic grandit.</p>
         </div>
       </button>
     </section>
@@ -117,6 +129,7 @@
         <button class="mode-btn" data-switch="borderspot">Borderspot</button>
         <button class="mode-btn" data-switch="moviespot">Moviespot</button>
         <button class="mode-btn" data-switch="affichespot">Affichespot</button>
+        <button class="mode-btn" data-switch="flagspot">Flagspot</button>
       </nav>
 
       <div class="bar-right">
@@ -166,6 +179,22 @@
               <button type="button" class="diff-pick-btn" data-mv-diff="medium">Moyen</button>
               <button type="button" class="diff-pick-btn" data-mv-diff="hard">Difficile</button>
               <button type="button" class="diff-pick-btn" data-mv-diff="expert">Expert</button>
+            </div>
+          </div>
+
+          <div id="fs-lobby-options" class="mv-lobby-options hidden">
+            <div class="progression-strip">
+              <span class="step-pill active">1er clic gratuit</span>
+              <span class="step-sep">·</span>
+              <span class="step-pill">Cercles progressifs</span>
+              <span class="step-sep">·</span>
+              <span class="step-pill">5 essais max</span>
+            </div>
+            <div class="mv-diff-picker" id="fs-diff-picker">
+              <button type="button" class="fs-diff-btn active" data-fs-diff="auto">Auto (Progressif)</button>
+              <button type="button" class="fs-diff-btn" data-fs-diff="easy">Facile</button>
+              <button type="button" class="fs-diff-btn" data-fs-diff="medium">Moyen</button>
+              <button type="button" class="fs-diff-btn" data-fs-diff="hard">Difficile</button>
             </div>
           </div>
 
@@ -360,6 +389,56 @@
           </div>
         </div>
 
+        <!-- FLAGSPOT (SCRATCH-OFF PROGRESSIVE PEEKS) -->
+        <div id="flagspot-panel" class="arena hidden">
+          <div class="panel fs-header">
+            <div class="fs-header-left">
+              <span id="fs-diff-badge" class="diff-badge">Facile</span>
+              <span id="fs-score-badge" class="fs-score-pill mono">1 000 pts</span>
+            </div>
+            <div class="fs-header-right">
+              <span id="fs-peeks-badge" class="stat-chip mono">1er clic gratuit</span>
+              <span id="fs-pct-badge" class="stat-chip mono">0.0% révélé</span>
+            </div>
+          </div>
+
+          <div class="panel fs-card-panel">
+            <div id="fs-stage" class="fs-stage">
+              <img id="fs-flag-img" class="fs-flag-img" alt="Carte à gratter" draggable="false" />
+              <div id="fs-cursor" class="fs-cursor hidden" aria-hidden="true"></div>
+              <div id="fs-empty-hint" class="fs-empty-hint">
+                <span>Clique sur la carte pour révéler un premier morceau (gratuit)</span>
+              </div>
+            </div>
+            <div class="fs-sub-bar">
+              <span id="fs-next-size-hint" class="muted-sm">Prochain point : petit (gratuit)</span>
+              <div id="fs-attempt-dots" class="attempt-dots"></div>
+            </div>
+          </div>
+
+          <div id="fs-reveal-box" class="panel fs-reveal-box hidden">
+            <div>
+              <span class="kicker">DRAPEAU RÉVÉLÉ</span>
+              <h3 id="fs-reveal-title"></h3>
+              <p id="fs-reveal-meta" class="muted-sm"></p>
+            </div>
+          </div>
+
+          <div class="panel guess-bar" id="fs-controls">
+            <div class="ac-wrap">
+              <input id="fs-input" type="text" placeholder="Nom du pays (FR ou EN)…" autocomplete="off" />
+              <div id="fs-dropdown" class="ac-dropdown hidden"></div>
+            </div>
+            <button id="fs-submit" class="btn btn-primary">Valider</button>
+            <button id="fs-giveup" class="btn btn-ghost-danger">Abandonner</button>
+          </div>
+
+          <div class="panel attempts-panel">
+            <div class="section-label">Essais (5 max)</div>
+            <div id="fs-attempts-list" class="attempts-list"></div>
+          </div>
+        </div>
+
         <!-- ROUND OVER BAR -->
         <div id="round-over-bar" class="panel round-over hidden">
           <div>
@@ -381,8 +460,8 @@
     </div>
   </main>
 
-  <script src="/static/globe.js?v=5"></script>
-  <script src="/static/moviespot_player.js?v=5"></script>
-  <script src="/static/app.js?v=5"></script>
+  <script src="/static/globe.js?v=6"></script>
+  <script src="/static/moviespot_player.js?v=6"></script>
+  <script src="/static/app.js?v=6"></script>
 </body>
 </html>

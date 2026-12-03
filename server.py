@@ -22,6 +22,16 @@ from data.borders import (
     DIFFICULTY_ORDER,
     MICROSTATE_PINS,
 )
+from data.flags import (
+    CANVAS_H as FLAG_CANVAS_H,
+    CANVAS_W as FLAG_CANVAS_W,
+    FLAG_CATALOG,
+    FLAG_DIFFICULTY_LABELS,
+    FLAG_DIFFICULTY_ORDER,
+    MAX_ATTEMPTS as FLAG_MAX_ATTEMPTS,
+    compute_flag_score,
+    peek_radius_for_index,
+)
 from data.movies import (
     MOVIE_CATALOG,
     TRAILER_CLUE_SECONDS,
@@ -62,9 +72,11 @@ class PlayerState:
     visited: list[dict[str, str]] = field(default_factory=list)
     errors: int = 0       # off-course crosses
     detours: int = 0      # short-detour waves
-    # Per-round Affichespot / Moviespot state
+    # Per-round Affichespot / Moviespot / Flagspot state
     attempts: list[dict[str, Any]] = field(default_factory=list)
     clue_stage: int = 1
+    flag_peeks: list[dict[str, Any]] = field(default_factory=list)
+    flag_revealed_pct: float = 0.0
     # Common per-round state
     solved: bool = False
     gave_up: bool = False
@@ -77,6 +89,8 @@ class PlayerState:
         self.detours = 0
         self.attempts = []
         self.clue_stage = 1
+        self.flag_peeks = []
+        self.flag_revealed_pct = 0.0
         self.solved = False
         self.gave_up = False
         self.solve_time_ms = None
@@ -112,6 +126,12 @@ class Room:
     moviespot_difficulty: str = "easy"
     used_trailer_ids: set[int] = field(default_factory=set)
     broken_trailer_ids: set[int] = field(default_factory=set)
+    # Flagspot (scratch-off circular peeks, 5 attempts)
+    flag_code: str = ""
+    flag_round_index: int = 0
+    flag_difficulty_mode: str = "auto"  # "auto" | "easy" | "medium" | "hard"
+    flag_difficulty: str = "easy"
+    used_flag_codes: set[str] = field(default_factory=set)
     # Background grace timer task
     timer_task: asyncio.Task | None = None
     last_activity: float = field(default_factory=time.time)
@@ -126,6 +146,8 @@ def normalize_game_type(raw: str | None) -> str:
         return "affichespot"
     if val == "moviespot":
         return "moviespot"
+    if val in ("flagspot", "flagments"):
+        return "flagspot"
     return "borderspot"
 
 
@@ -164,6 +186,12 @@ def next_moviespot_diff(room: Room) -> str:
     return TRAILER_DIFFICULTY_ORDER[room.moviespot_round_index % len(TRAILER_DIFFICULTY_ORDER)]
 
 
+def next_flag_diff(room: Room) -> str:
+    if room.flag_difficulty_mode in FLAG_DIFFICULTY_ORDER:
+        return room.flag_difficulty_mode
+    return FLAG_DIFFICULTY_ORDER[room.flag_round_index % len(FLAG_DIFFICULTY_ORDER)]
+
+
 def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
     viewer = room.players.get(viewer_id)
     now = time.time()
@@ -185,6 +213,8 @@ def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
             "steps_count": len(p.visited),
             "attempts_count": len(p.attempts),
             "clue_stage": p.clue_stage,
+            "peeks_count": len(p.flag_peeks),
+            "revealed_pct": p.flag_revealed_pct,
         })
 
     if room.game_type == "moviespot":
@@ -192,6 +222,11 @@ def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
         cur_diff_label = TRAILER_DIFFICULTY_LABELS.get(cur_diff, "Facile")
         next_diff_key = next_moviespot_diff(room)
         next_diff_label = TRAILER_DIFFICULTY_LABELS.get(next_diff_key, "Facile")
+    elif room.game_type == "flagspot":
+        cur_diff = room.flag_difficulty
+        cur_diff_label = FLAG_DIFFICULTY_LABELS.get(cur_diff, "Facile")
+        next_diff_key = next_flag_diff(room)
+        next_diff_label = FLAG_DIFFICULTY_LABELS.get(next_diff_key, "Facile")
     else:
         cur_diff = room.difficulty
         cur_diff_label = DIFFICULTY_LABELS.get(cur_diff, "Facile")
@@ -207,6 +242,7 @@ def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
         "next_difficulty": next_diff_key,
         "next_difficulty_label": next_diff_label,
         "moviespot_difficulty_mode": room.moviespot_difficulty_mode,
+        "flag_difficulty_mode": room.flag_difficulty_mode,
         "phase": room.phase,
         "round_number": room.round_number,
         "round_token": room.round_token,
@@ -301,6 +337,49 @@ def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
                     "tagline": movie.tagline,
                 }
             payload["moviespot"] = mv_data
+
+    if room.game_type == "flagspot" and room.phase in ("playing", "round_over") and room.flag_code:
+        flag = FLAG_CATALOG.by_code.get(room.flag_code)
+        if flag:
+            reveal = room.phase == "round_over" or (viewer is not None and (viewer.solved or viewer.gave_up))
+            peeks = viewer.flag_peeks if viewer else []
+            revealed_pct = 100.0 if reveal else (viewer.flag_revealed_pct if viewer else 0.0)
+            wrong_count = sum(1 for a in (viewer.attempts if viewer else []) if not a.get("correct"))
+            next_r_px = peek_radius_for_index(len(peeks))
+            flag_url = (
+                f"/api/flag/{room.code}/{room.round_token}/reveal/0"
+                if reveal
+                else f"/api/flag/{room.code}/{room.round_token}/{viewer_id}/{len(peeks)}"
+            )
+            fs_data: dict[str, Any] = {
+                "max_attempts": FLAG_MAX_ATTEMPTS,
+                "peeks_count": len(peeks),
+                "revealed_pct": revealed_pct,
+                "next_radius_px": next_r_px,
+                "next_radius_norm": round(next_r_px / FLAG_CANVAS_W, 4),
+                "canvas_w": FLAG_CANVAS_W,
+                "canvas_h": FLAG_CANVAS_H,
+                "potential_score": compute_flag_score(len(peeks), viewer.flag_revealed_pct if viewer else 0.0, wrong_count),
+                "first_peek_free": len(peeks) == 0,
+                "fully_revealed": (viewer.flag_revealed_pct if viewer else 0.0) >= 99.5,
+                "flag_url": flag_url,
+                "difficulty": room.flag_difficulty,
+                "difficulty_label": FLAG_DIFFICULTY_LABELS.get(room.flag_difficulty, "Facile"),
+                "my_attempts": viewer.attempts if viewer else [],
+                "my_solved": viewer.solved if viewer else False,
+                "my_gave_up": viewer.gave_up if viewer else False,
+                "reveal": reveal,
+                "nobody_found": room.phase == "round_over" and all(not p.solved for p in room.players.values()),
+            }
+            if reveal:
+                fs_data["answer"] = {
+                    "code": flag.code,
+                    "name_fr": flag.name_fr,
+                    "name_en": flag.name_en,
+                    "region": flag.region,
+                    "capital": flag.capital,
+                }
+            payload["flagspot"] = fs_data
 
     return payload
 
@@ -414,6 +493,19 @@ async def start_new_round(room: Room, replace_broken: bool = False) -> None:
         usable = max(1, len(MOVIE_CATALOG.trailer_movies) - len(room.broken_trailer_ids))
         if len(room.used_trailer_ids) >= usable:
             room.used_trailer_ids.clear()
+
+    elif room.game_type == "flagspot":
+        if room.flag_difficulty_mode in FLAG_DIFFICULTY_ORDER:
+            room.flag_difficulty = room.flag_difficulty_mode
+        else:
+            room.flag_difficulty = FLAG_DIFFICULTY_ORDER[room.flag_round_index % len(FLAG_DIFFICULTY_ORDER)]
+            room.flag_round_index += 1
+
+        flag = FLAG_CATALOG.pick_random(difficulty=room.flag_difficulty, exclude_codes=room.used_flag_codes)
+        room.flag_code = flag.code
+        room.used_flag_codes.add(flag.code)
+        if len(room.used_flag_codes) >= len(FLAG_CATALOG.flags):
+            room.used_flag_codes.clear()
 
     else:
         movie = MOVIE_CATALOG.pick_random(exclude_ids=room.used_movie_ids)
@@ -649,6 +741,85 @@ async def handle_moviespot_guess(room: Room, player: PlayerState, raw_guess: str
         await broadcast_room(room)
 
 
+async def handle_flag_peek(room: Room, player: PlayerState, raw_x: Any, raw_y: Any) -> None:
+    if room.phase != "playing" or player.solved or player.gave_up or not room.flag_code:
+        return
+    if player.flag_revealed_pct >= 99.5 or len(player.flag_peeks) >= 24:
+        return
+    try:
+        x = max(0.0, min(1.0, float(raw_x)))
+        y = max(0.0, min(1.0, float(raw_y)))
+    except (TypeError, ValueError):
+        return
+
+    radius = peek_radius_for_index(len(player.flag_peeks))
+    player.flag_peeks.append({"x": round(x, 4), "y": round(y, 4), "r": radius})
+    player.flag_revealed_pct = FLAG_CATALOG.compute_revealed_percent(player.flag_peeks)
+    await broadcast_room(room)
+
+
+async def handle_flag_guess(room: Room, player: PlayerState, raw_guess: str) -> None:
+    if room.phase != "playing" or player.solved or player.gave_up or not room.flag_code:
+        return
+    target = FLAG_CATALOG.by_code.get(room.flag_code)
+    if not target:
+        return
+
+    resolved = FLAG_CATALOG.resolve_flag(raw_guess)
+    if resolved is None:
+        await send_toast(player, "warn", f"Pays inconnu : « {raw_guess} »")
+        return
+
+    if any(a.get("code") == resolved.code for a in player.attempts):
+        await send_toast(player, "info", f"{resolved.name_fr} a déjà été proposé.")
+        return
+
+    if resolved.code == target.code:
+        elapsed_ms = int((time.time() - room.round_started_at) * 1000)
+        wrong_count = sum(1 for a in player.attempts if not a.get("correct"))
+        player.attempts.append({"guess": target.name_fr, "code": target.code, "correct": True})
+        player.solved = True
+        player.solve_time_ms = elapsed_ms
+
+        is_first = room.first_solver_id is None
+        if is_first:
+            room.first_solver_id = player.player_id
+
+        base = compute_flag_score(len(player.flag_peeks), player.flag_revealed_pct, wrong_count)
+        first_bonus = 150 if (is_first and len(room.players) > 1) else 0
+        score = base + first_bonus
+
+        player.round_score = score
+        player.total_score += score
+
+        await broadcast_event(
+            room,
+            "success",
+            f"{player.name} a trouvé ({player.flag_revealed_pct:.1f}% révélé, +{score} pts)",
+        )
+        if check_all_players_done(room):
+            await conclude_round(room)
+        else:
+            if is_first:
+                await schedule_finish_countdown(room, 15)
+            await broadcast_room(room)
+        return
+
+    # Wrong country guess
+    player.attempts.append({"guess": resolved.name_fr, "code": resolved.code, "correct": False})
+    remaining = FLAG_MAX_ATTEMPTS - len(player.attempts)
+    if remaining <= 0:
+        player.gave_up = True
+        await send_toast(player, "error", f"Non : {resolved.name_fr} — plus d'essais ({FLAG_MAX_ATTEMPTS}/{FLAG_MAX_ATTEMPTS})")
+        if check_all_players_done(room):
+            await conclude_round(room)
+        else:
+            await broadcast_room(room)
+    else:
+        await send_toast(player, "error", f"Non : {resolved.name_fr} (-100 pts, {remaining} essai(s) restant(s))")
+        await broadcast_room(room)
+
+
 # --- HTTP Endpoints ---
 
 @app.get("/health")
@@ -659,6 +830,7 @@ async def health() -> dict[str, Any]:
         "countries": len(BORDER_GRAPH.countries),
         "movies": len(MOVIE_CATALOG.movies),
         "trailers": len(MOVIE_CATALOG.trailer_movies),
+        "flags": len(FLAG_CATALOG.flags),
     }
 
 
@@ -670,6 +842,28 @@ async def catalog_countries() -> list[dict]:
 @app.get("/api/catalog/movies")
 async def catalog_movies() -> list[dict]:
     return MOVIE_CATALOG.serialize_autocomplete()
+
+
+@app.get("/api/catalog/flags")
+async def catalog_flags() -> list[dict]:
+    return FLAG_CATALOG.serialize_autocomplete()
+
+
+@app.get("/api/flag/{room_code}/{round_token}/{viewer_id}/{rev}")
+async def get_flag_image(room_code: str, round_token: str, viewer_id: str, rev: int) -> Response:
+    room = ROOMS.get(room_code.upper())
+    if not room or room.round_token != round_token or not room.flag_code:
+        raise HTTPException(status_code=404, detail="Drapeau introuvable")
+    if viewer_id == "reveal":
+        can_reveal = room.phase == "round_over" or any(p.solved or p.gave_up for p in room.players.values())
+        data = FLAG_CATALOG.render_flag_bytes(room.flag_code, [], reveal=can_reveal)
+    else:
+        player = room.players.get(viewer_id)
+        if not player:
+            raise HTTPException(status_code=404, detail="Joueur introuvable")
+        reveal = room.phase == "round_over" or player.solved or player.gave_up
+        data = FLAG_CATALOG.render_flag_bytes(room.flag_code, player.flag_peeks, reveal=reveal)
+    return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/poster/{room_code}/{round_token}/{stage}")
@@ -745,6 +939,14 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                     current_room.moviespot_difficulty_mode = mode
                     await broadcast_room(current_room)
 
+            elif action == "set_flag_difficulty" and current_room:
+                if player_id != current_room.host_id:
+                    continue
+                mode = str(msg.get("difficulty", "auto")).strip().lower()
+                if mode == "auto" or mode in FLAG_DIFFICULTY_ORDER:
+                    current_room.flag_difficulty_mode = mode
+                    await broadcast_room(current_room)
+
             elif action == "start_round" and current_room:
                 if player_id == current_room.host_id or current_room.phase == "round_over":
                     await start_new_round(current_room)
@@ -779,6 +981,16 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                 if player:
                     await handle_moviespot_guess(current_room, player, "", skip=True)
 
+            elif action == "flag_peek" and current_room and current_room.game_type == "flagspot":
+                player = current_room.players.get(player_id)
+                if player:
+                    await handle_flag_peek(current_room, player, msg.get("x"), msg.get("y"))
+
+            elif action == "guess_flag" and current_room and current_room.game_type == "flagspot":
+                player = current_room.players.get(player_id)
+                if player:
+                    await handle_flag_guess(current_room, player, str(msg.get("country", "")))
+
             elif action == "give_up" and current_room:
                 player = current_room.players.get(player_id)
                 if player and current_room.phase == "playing" and not player.solved and not player.gave_up:
@@ -795,6 +1007,7 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                     p.rounds_won = 0
                 current_room.border_round_index = 0
                 current_room.moviespot_round_index = 0
+                current_room.flag_round_index = 0
                 await broadcast_room(current_room)
 
     except WebSocketDisconnect:

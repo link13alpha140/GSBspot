@@ -52,9 +52,9 @@ body {
 
 /* --- HOME --- */
 .home-wrap {
-  max-width: 1020px;
+  max-width: 900px;
   margin: 0 auto;
-  padding: 46px 20px 64px;
+  padding: 40px 20px 64px;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -114,7 +114,7 @@ input[type="text"]:focus { border-color: var(--accent); }
 
 .games-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 16px;
 }
 .game-tile {
@@ -529,7 +529,8 @@ input[type="text"]:focus { border-color: var(--accent); }
   justify-content: center;
   gap: 6px;
 }
-.diff-pick-btn {
+.diff-pick-btn,
+.fs-diff-btn {
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--ink-muted);
@@ -541,16 +542,19 @@ input[type="text"]:focus { border-color: var(--accent); }
   cursor: pointer;
   transition: border-color 0.14s, color 0.14s, background-color 0.14s;
 }
-.diff-pick-btn:hover:not(:disabled) {
+.diff-pick-btn:hover:not(:disabled),
+.fs-diff-btn:hover:not(:disabled) {
   border-color: var(--border-strong);
   color: var(--ink);
 }
-.diff-pick-btn.active {
+.diff-pick-btn.active,
+.fs-diff-btn.active {
   background: var(--blue-soft);
   border-color: rgba(59, 130, 246, 0.55);
   color: #93c5fd;
 }
-.diff-pick-btn:disabled {
+.diff-pick-btn:disabled,
+.fs-diff-btn:disabled {
   opacity: 0.65;
   cursor: default;
 }
@@ -786,6 +790,113 @@ input[type="text"]:focus { border-color: var(--accent); }
   background: var(--panel-2);
   color: var(--ink-muted);
   margin-left: auto;
+}
+
+/* --- FLAGSPOT (SCRATCH CARD) --- */
+.fs-header {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.fs-header-left,
+.fs-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fs-score-pill {
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 8px;
+  background: var(--green-soft);
+  border: 1px solid rgba(22, 163, 74, 0.4);
+  color: #86efac;
+}
+.fs-card-panel {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fs-stage {
+  position: relative;
+  width: 100%;
+  max-width: 660px;
+  margin: 0 auto;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #161a24;
+  border: 1px solid var(--border-strong);
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.fs-stage.locked {
+  cursor: default;
+}
+.fs-flag-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.fs-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  border: 2px dashed rgba(147, 197, 253, 0.9);
+  background: rgba(59, 130, 246, 0.14);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+}
+.fs-empty-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 2;
+}
+.fs-empty-hint span {
+  background: rgba(12, 13, 16, 0.78);
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 9px 15px;
+  border-radius: 10px;
+  backdrop-filter: blur(4px);
+}
+.fs-sub-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px;
+}
+.fs-reveal-box {
+  padding: 14px 16px;
+  border-color: rgba(22, 163, 74, 0.45);
+  background: linear-gradient(180deg, rgba(22, 163, 74, 0.09) 0%, var(--panel) 100%);
+}
+.fs-reveal-box h3 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin-top: 2px;
 }
 
 /* --- AFFICHESPOT --- */

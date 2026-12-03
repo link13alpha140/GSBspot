@@ -1,0 +1,1820 @@
+[
+  {
+    "code": "AF",
+    "name_fr": "Afghanistan",
+    "name_en": "Afghanistan",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Kabul",
+    "difficulty": "medium"
+  },
+  {
+    "code": "ZA",
+    "name_fr": "Afrique du Sud",
+    "name_en": "South Africa",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Pretoria",
+    "difficulty": "easy"
+  },
+  {
+    "code": "AL",
+    "name_fr": "Albanie",
+    "name_en": "Albania",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Tirana",
+    "difficulty": "medium"
+  },
+  {
+    "code": "DZ",
+    "name_fr": "Algérie",
+    "name_en": "Algeria",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Algiers",
+    "difficulty": "easy"
+  },
+  {
+    "code": "DE",
+    "name_fr": "Allemagne",
+    "name_en": "Germany",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Berlin",
+    "difficulty": "easy"
+  },
+  {
+    "code": "AD",
+    "name_fr": "Andorre",
+    "name_en": "Andorra",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Andorra la Vella",
+    "difficulty": "medium"
+  },
+  {
+    "code": "AO",
+    "name_fr": "Angola",
+    "name_en": "Angola",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Luanda",
+    "difficulty": "medium"
+  },
+  {
+    "code": "AG",
+    "name_fr": "Antigua-et-Barbuda",
+    "name_en": "Antigua and Barbuda",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Saint John's",
+    "difficulty": "hard"
+  },
+  {
+    "code": "SA",
+    "name_fr": "Arabie saoudite",
+    "name_en": "Saudi Arabia",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Riyadh",
+    "difficulty": "easy"
+  },
+  {
+    "code": "AR",
+    "name_fr": "Argentine",
+    "name_en": "Argentina",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Buenos Aires",
+    "difficulty": "easy"
+  },
+  {
+    "code": "AM",
+    "name_fr": "Arménie",
+    "name_en": "Armenia",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Yerevan",
+    "difficulty": "hard"
+  },
+  {
+    "code": "AU",
+    "name_fr": "Australie",
+    "name_en": "Australia",
+    "aliases": [],
+    "region": "Océanie",
+    "capital": "Canberra",
+    "difficulty": "easy"
+  },
+  {
+    "code": "AT",
+    "name_fr": "Autriche",
+    "name_en": "Austria",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Vienna",
+    "difficulty": "easy"
+  },
+  {
+    "code": "AZ",
+    "name_fr": "Azerbaïdjan",
+    "name_en": "Azerbaijan",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Baku",
+    "difficulty": "hard"
+  },
+  {
+    "code": "BS",
+    "name_fr": "Bahamas",
+    "name_en": "Bahamas",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Nassau",
+    "difficulty": "hard"
+  },
+  {
+    "code": "BH",
+    "name_fr": "Bahreïn",
+    "name_en": "Bahrain",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Manama",
+    "difficulty": "hard"
+  },
+  {
+    "code": "BD",
+    "name_fr": "Bangladesh",
+    "name_en": "Bangladesh",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Dhaka",
+    "difficulty": "hard"
+  },
+  {
+    "code": "BB",
+    "name_fr": "Barbade",
+    "name_en": "Barbados",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Bridgetown",
+    "difficulty": "hard"
+  },
+  {
+    "code": "BE",
+    "name_fr": "Belgique",
+    "name_en": "Belgium",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Brussels",
+    "difficulty": "easy"
+  },
+  {
+    "code": "BZ",
+    "name_fr": "Belize",
+    "name_en": "Belize",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Belmopan",
+    "difficulty": "hard"
+  },
+  {
+    "code": "BT",
+    "name_fr": "Bhoutan",
+    "name_en": "Bhutan",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Thimphu",
+    "difficulty": "hard"
+  },
+  {
+    "code": "MM",
+    "name_fr": "Birmanie",
+    "name_en": "Myanmar",
+    "aliases": [
+      "Myanmar",
+      "Burma"
+    ],
+    "region": "Asie",
+    "capital": "Naypyidaw",
+    "difficulty": "medium"
+  },
+  {
+    "code": "BY",
+    "name_fr": "Biélorussie",
+    "name_en": "Belarus",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Minsk",
+    "difficulty": "medium"
+  },
+  {
+    "code": "BO",
+    "name_fr": "Bolivie",
+    "name_en": "Bolivia",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Sucre",
+    "difficulty": "medium"
+  },
+  {
+    "code": "BA",
+    "name_fr": "Bosnie-Herzégovine",
+    "name_en": "Bosnia and Herzegovina",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Sarajevo",
+    "difficulty": "medium"
+  },
+  {
+    "code": "BW",
+    "name_fr": "Botswana",
+    "name_en": "Botswana",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Gaborone",
+    "difficulty": "medium"
+  },
+  {
+    "code": "BN",
+    "name_fr": "Brunei",
+    "name_en": "Brunei",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Bandar Seri Begawan",
+    "difficulty": "hard"
+  },
+  {
+    "code": "BR",
+    "name_fr": "Brésil",
+    "name_en": "Brazil",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Brasília",
+    "difficulty": "easy"
+  },
+  {
+    "code": "BG",
+    "name_fr": "Bulgarie",
+    "name_en": "Bulgaria",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Sofia",
+    "difficulty": "medium"
+  },
+  {
+    "code": "BF",
+    "name_fr": "Burkina Faso",
+    "name_en": "Burkina Faso",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Ouagadougou",
+    "difficulty": "medium"
+  },
+  {
+    "code": "BI",
+    "name_fr": "Burundi",
+    "name_en": "Burundi",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Gitega",
+    "difficulty": "hard"
+  },
+  {
+    "code": "BJ",
+    "name_fr": "Bénin",
+    "name_en": "Benin",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Porto-Novo",
+    "difficulty": "hard"
+  },
+  {
+    "code": "KH",
+    "name_fr": "Cambodge",
+    "name_en": "Cambodia",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Phnom Penh",
+    "difficulty": "medium"
+  },
+  {
+    "code": "CM",
+    "name_fr": "Cameroun",
+    "name_en": "Cameroon",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Yaoundé",
+    "difficulty": "easy"
+  },
+  {
+    "code": "CA",
+    "name_fr": "Canada",
+    "name_en": "Canada",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Ottawa",
+    "difficulty": "easy"
+  },
+  {
+    "code": "CV",
+    "name_fr": "Cap-Vert",
+    "name_en": "Cape Verde",
+    "aliases": [
+      "Îles du Cap-Vert"
+    ],
+    "region": "Afrique",
+    "capital": "Praia",
+    "difficulty": "hard"
+  },
+  {
+    "code": "CL",
+    "name_fr": "Chili",
+    "name_en": "Chile",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Santiago",
+    "difficulty": "easy"
+  },
+  {
+    "code": "CN",
+    "name_fr": "Chine",
+    "name_en": "China",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Beijing",
+    "difficulty": "easy"
+  },
+  {
+    "code": "CY",
+    "name_fr": "Chypre",
+    "name_en": "Cyprus",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Nicosia",
+    "difficulty": "medium"
+  },
+  {
+    "code": "CO",
+    "name_fr": "Colombie",
+    "name_en": "Colombia",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Bogotá",
+    "difficulty": "easy"
+  },
+  {
+    "code": "KM",
+    "name_fr": "Comores",
+    "name_en": "Comoros",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Moroni",
+    "difficulty": "hard"
+  },
+  {
+    "code": "CG",
+    "name_fr": "Congo",
+    "name_en": "Congo",
+    "aliases": [
+      "Congo-Brazzaville",
+      "Republic of the Congo"
+    ],
+    "region": "Afrique",
+    "capital": "Brazzaville",
+    "difficulty": "medium"
+  },
+  {
+    "code": "KP",
+    "name_fr": "Corée du Nord",
+    "name_en": "North Korea",
+    "aliases": [
+      "North Korea"
+    ],
+    "region": "Asie",
+    "capital": "Pyongyang",
+    "difficulty": "easy"
+  },
+  {
+    "code": "KR",
+    "name_fr": "Corée du Sud",
+    "name_en": "South Korea",
+    "aliases": [
+      "South Korea",
+      "Corée"
+    ],
+    "region": "Asie",
+    "capital": "Seoul",
+    "difficulty": "easy"
+  },
+  {
+    "code": "CR",
+    "name_fr": "Costa Rica",
+    "name_en": "Costa Rica",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "San José",
+    "difficulty": "hard"
+  },
+  {
+    "code": "HR",
+    "name_fr": "Croatie",
+    "name_en": "Croatia",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Zagreb",
+    "difficulty": "easy"
+  },
+  {
+    "code": "CU",
+    "name_fr": "Cuba",
+    "name_en": "Cuba",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Havana",
+    "difficulty": "easy"
+  },
+  {
+    "code": "CI",
+    "name_fr": "Côte d'Ivoire",
+    "name_en": "Ivory Coast",
+    "aliases": [
+      "Ivory Coast"
+    ],
+    "region": "Afrique",
+    "capital": "Yamoussoukro",
+    "difficulty": "easy"
+  },
+  {
+    "code": "DK",
+    "name_fr": "Danemark",
+    "name_en": "Denmark",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Copenhagen",
+    "difficulty": "easy"
+  },
+  {
+    "code": "DJ",
+    "name_fr": "Djibouti",
+    "name_en": "Djibouti",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Djibouti",
+    "difficulty": "hard"
+  },
+  {
+    "code": "DM",
+    "name_fr": "Dominique",
+    "name_en": "Dominica",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Roseau",
+    "difficulty": "hard"
+  },
+  {
+    "code": "ES",
+    "name_fr": "Espagne",
+    "name_en": "Spain",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Madrid",
+    "difficulty": "easy"
+  },
+  {
+    "code": "EE",
+    "name_fr": "Estonie",
+    "name_en": "Estonia",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Tallinn",
+    "difficulty": "medium"
+  },
+  {
+    "code": "SZ",
+    "name_fr": "Eswatini",
+    "name_en": "Eswatini",
+    "aliases": [
+      "Swaziland"
+    ],
+    "region": "Afrique",
+    "capital": "Lobamba",
+    "difficulty": "hard"
+  },
+  {
+    "code": "FJ",
+    "name_fr": "Fidji",
+    "name_en": "Fiji",
+    "aliases": [],
+    "region": "Océanie",
+    "capital": "Suva",
+    "difficulty": "hard"
+  },
+  {
+    "code": "FI",
+    "name_fr": "Finlande",
+    "name_en": "Finland",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Helsinki",
+    "difficulty": "easy"
+  },
+  {
+    "code": "FR",
+    "name_fr": "France",
+    "name_en": "France",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Paris",
+    "difficulty": "easy"
+  },
+  {
+    "code": "GA",
+    "name_fr": "Gabon",
+    "name_en": "Gabon",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Libreville",
+    "difficulty": "medium"
+  },
+  {
+    "code": "GM",
+    "name_fr": "Gambie",
+    "name_en": "Gambia",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Banjul",
+    "difficulty": "hard"
+  },
+  {
+    "code": "GH",
+    "name_fr": "Ghana",
+    "name_en": "Ghana",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Accra",
+    "difficulty": "easy"
+  },
+  {
+    "code": "GD",
+    "name_fr": "Grenade",
+    "name_en": "Grenada",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "St. George's",
+    "difficulty": "hard"
+  },
+  {
+    "code": "GR",
+    "name_fr": "Grèce",
+    "name_en": "Greece",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Athens",
+    "difficulty": "easy"
+  },
+  {
+    "code": "GT",
+    "name_fr": "Guatemala",
+    "name_en": "Guatemala",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Guatemala City",
+    "difficulty": "hard"
+  },
+  {
+    "code": "GN",
+    "name_fr": "Guinée",
+    "name_en": "Guinea",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Conakry",
+    "difficulty": "medium"
+  },
+  {
+    "code": "GQ",
+    "name_fr": "Guinée équatoriale",
+    "name_en": "Equatorial Guinea",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Ciudad de la Paz",
+    "difficulty": "hard"
+  },
+  {
+    "code": "GW",
+    "name_fr": "Guinée-Bissau",
+    "name_en": "Guinea-Bissau",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Bissau",
+    "difficulty": "hard"
+  },
+  {
+    "code": "GY",
+    "name_fr": "Guyana",
+    "name_en": "Guyana",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Georgetown",
+    "difficulty": "medium"
+  },
+  {
+    "code": "GE",
+    "name_fr": "Géorgie",
+    "name_en": "Georgia",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Tbilisi",
+    "difficulty": "hard"
+  },
+  {
+    "code": "HT",
+    "name_fr": "Haïti",
+    "name_en": "Haiti",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Port-au-Prince",
+    "difficulty": "hard"
+  },
+  {
+    "code": "HN",
+    "name_fr": "Honduras",
+    "name_en": "Honduras",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Tegucigalpa",
+    "difficulty": "hard"
+  },
+  {
+    "code": "HU",
+    "name_fr": "Hongrie",
+    "name_en": "Hungary",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Budapest",
+    "difficulty": "medium"
+  },
+  {
+    "code": "IN",
+    "name_fr": "Inde",
+    "name_en": "India",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "New Delhi",
+    "difficulty": "easy"
+  },
+  {
+    "code": "ID",
+    "name_fr": "Indonésie",
+    "name_en": "Indonesia",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Jakarta",
+    "difficulty": "easy"
+  },
+  {
+    "code": "IQ",
+    "name_fr": "Irak",
+    "name_en": "Iraq",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Baghdad",
+    "difficulty": "medium"
+  },
+  {
+    "code": "IR",
+    "name_fr": "Iran",
+    "name_en": "Iran",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Tehran",
+    "difficulty": "easy"
+  },
+  {
+    "code": "IE",
+    "name_fr": "Irlande",
+    "name_en": "Ireland",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Dublin",
+    "difficulty": "easy"
+  },
+  {
+    "code": "IS",
+    "name_fr": "Islande",
+    "name_en": "Iceland",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Reykjavik",
+    "difficulty": "easy"
+  },
+  {
+    "code": "IL",
+    "name_fr": "Israël",
+    "name_en": "Israel",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Jerusalem",
+    "difficulty": "easy"
+  },
+  {
+    "code": "IT",
+    "name_fr": "Italie",
+    "name_en": "Italy",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Rome",
+    "difficulty": "easy"
+  },
+  {
+    "code": "JM",
+    "name_fr": "Jamaïque",
+    "name_en": "Jamaica",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Kingston",
+    "difficulty": "easy"
+  },
+  {
+    "code": "JP",
+    "name_fr": "Japon",
+    "name_en": "Japan",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Tokyo",
+    "difficulty": "easy"
+  },
+  {
+    "code": "JO",
+    "name_fr": "Jordanie",
+    "name_en": "Jordan",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Amman",
+    "difficulty": "hard"
+  },
+  {
+    "code": "KZ",
+    "name_fr": "Kazakhstan",
+    "name_en": "Kazakhstan",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Astana",
+    "difficulty": "medium"
+  },
+  {
+    "code": "KE",
+    "name_fr": "Kenya",
+    "name_en": "Kenya",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Nairobi",
+    "difficulty": "easy"
+  },
+  {
+    "code": "KG",
+    "name_fr": "Kirghizistan",
+    "name_en": "Kyrgyzstan",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Bishkek",
+    "difficulty": "medium"
+  },
+  {
+    "code": "KI",
+    "name_fr": "Kiribati",
+    "name_en": "Kiribati",
+    "aliases": [],
+    "region": "Océanie",
+    "capital": "South Tarawa",
+    "difficulty": "hard"
+  },
+  {
+    "code": "XK",
+    "name_fr": "Kosovo",
+    "name_en": "Kosovo",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Pristina",
+    "difficulty": "medium"
+  },
+  {
+    "code": "KW",
+    "name_fr": "Koweït",
+    "name_en": "Kuwait",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Kuwait City",
+    "difficulty": "hard"
+  },
+  {
+    "code": "LA",
+    "name_fr": "Laos",
+    "name_en": "Laos",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Vientiane",
+    "difficulty": "medium"
+  },
+  {
+    "code": "LS",
+    "name_fr": "Lesotho",
+    "name_en": "Lesotho",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Maseru",
+    "difficulty": "hard"
+  },
+  {
+    "code": "LB",
+    "name_fr": "Liban",
+    "name_en": "Lebanon",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Beirut",
+    "difficulty": "hard"
+  },
+  {
+    "code": "LR",
+    "name_fr": "Liberia",
+    "name_en": "Liberia",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Monrovia",
+    "difficulty": "hard"
+  },
+  {
+    "code": "LY",
+    "name_fr": "Libye",
+    "name_en": "Libya",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Tripoli",
+    "difficulty": "medium"
+  },
+  {
+    "code": "LI",
+    "name_fr": "Liechtenstein",
+    "name_en": "Liechtenstein",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Vaduz",
+    "difficulty": "medium"
+  },
+  {
+    "code": "LT",
+    "name_fr": "Lituanie",
+    "name_en": "Lithuania",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Vilnius",
+    "difficulty": "medium"
+  },
+  {
+    "code": "LU",
+    "name_fr": "Luxembourg",
+    "name_en": "Luxembourg",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Luxembourg",
+    "difficulty": "medium"
+  },
+  {
+    "code": "MK",
+    "name_fr": "Macédoine du Nord",
+    "name_en": "North Macedonia",
+    "aliases": [
+      "Macédoine",
+      "Macedonia"
+    ],
+    "region": "Europe",
+    "capital": "Skopje",
+    "difficulty": "medium"
+  },
+  {
+    "code": "MG",
+    "name_fr": "Madagascar",
+    "name_en": "Madagascar",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Antananarivo",
+    "difficulty": "medium"
+  },
+  {
+    "code": "MY",
+    "name_fr": "Malaisie",
+    "name_en": "Malaysia",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Kuala Lumpur",
+    "difficulty": "medium"
+  },
+  {
+    "code": "MW",
+    "name_fr": "Malawi",
+    "name_en": "Malawi",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Lilongwe",
+    "difficulty": "hard"
+  },
+  {
+    "code": "MV",
+    "name_fr": "Maldives",
+    "name_en": "Maldives",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Malé",
+    "difficulty": "hard"
+  },
+  {
+    "code": "ML",
+    "name_fr": "Mali",
+    "name_en": "Mali",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Bamako",
+    "difficulty": "easy"
+  },
+  {
+    "code": "MT",
+    "name_fr": "Malte",
+    "name_en": "Malta",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Valletta",
+    "difficulty": "medium"
+  },
+  {
+    "code": "MA",
+    "name_fr": "Maroc",
+    "name_en": "Morocco",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Rabat",
+    "difficulty": "easy"
+  },
+  {
+    "code": "MR",
+    "name_fr": "Mauritanie",
+    "name_en": "Mauritania",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Nouakchott",
+    "difficulty": "medium"
+  },
+  {
+    "code": "MX",
+    "name_fr": "Mexique",
+    "name_en": "Mexico",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Mexico City",
+    "difficulty": "easy"
+  },
+  {
+    "code": "FM",
+    "name_fr": "Micronésie",
+    "name_en": "Micronesia",
+    "aliases": [],
+    "region": "Océanie",
+    "capital": "Palikir",
+    "difficulty": "hard"
+  },
+  {
+    "code": "MD",
+    "name_fr": "Moldavie",
+    "name_en": "Moldova",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Chișinău",
+    "difficulty": "medium"
+  },
+  {
+    "code": "MN",
+    "name_fr": "Mongolie",
+    "name_en": "Mongolia",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Ulan Bator",
+    "difficulty": "medium"
+  },
+  {
+    "code": "ME",
+    "name_fr": "Monténégro",
+    "name_en": "Montenegro",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Podgorica",
+    "difficulty": "medium"
+  },
+  {
+    "code": "MZ",
+    "name_fr": "Mozambique",
+    "name_en": "Mozambique",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Maputo",
+    "difficulty": "medium"
+  },
+  {
+    "code": "NA",
+    "name_fr": "Namibie",
+    "name_en": "Namibia",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Windhoek",
+    "difficulty": "medium"
+  },
+  {
+    "code": "NR",
+    "name_fr": "Nauru",
+    "name_en": "Nauru",
+    "aliases": [],
+    "region": "Océanie",
+    "capital": "Yaren",
+    "difficulty": "hard"
+  },
+  {
+    "code": "NI",
+    "name_fr": "Nicaragua",
+    "name_en": "Nicaragua",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Managua",
+    "difficulty": "hard"
+  },
+  {
+    "code": "NE",
+    "name_fr": "Niger",
+    "name_en": "Niger",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Niamey",
+    "difficulty": "medium"
+  },
+  {
+    "code": "NG",
+    "name_fr": "Nigeria",
+    "name_en": "Nigeria",
+    "aliases": [
+      "Nigéria"
+    ],
+    "region": "Afrique",
+    "capital": "Abuja",
+    "difficulty": "easy"
+  },
+  {
+    "code": "NO",
+    "name_fr": "Norvège",
+    "name_en": "Norway",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Oslo",
+    "difficulty": "easy"
+  },
+  {
+    "code": "NZ",
+    "name_fr": "Nouvelle-Zélande",
+    "name_en": "New Zealand",
+    "aliases": [],
+    "region": "Océanie",
+    "capital": "Wellington",
+    "difficulty": "easy"
+  },
+  {
+    "code": "NP",
+    "name_fr": "Népal",
+    "name_en": "Nepal",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Kathmandu",
+    "difficulty": "hard"
+  },
+  {
+    "code": "OM",
+    "name_fr": "Oman",
+    "name_en": "Oman",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Muscat",
+    "difficulty": "medium"
+  },
+  {
+    "code": "UG",
+    "name_fr": "Ouganda",
+    "name_en": "Uganda",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Kampala",
+    "difficulty": "medium"
+  },
+  {
+    "code": "UZ",
+    "name_fr": "Ouzbékistan",
+    "name_en": "Uzbekistan",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Tashkent",
+    "difficulty": "medium"
+  },
+  {
+    "code": "PK",
+    "name_fr": "Pakistan",
+    "name_en": "Pakistan",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Islamabad",
+    "difficulty": "easy"
+  },
+  {
+    "code": "PW",
+    "name_fr": "Palaos (Palau)",
+    "name_en": "Palau",
+    "aliases": [],
+    "region": "Océanie",
+    "capital": "Ngerulmud",
+    "difficulty": "hard"
+  },
+  {
+    "code": "PS",
+    "name_fr": "Palestine",
+    "name_en": "Palestine",
+    "aliases": [
+      "State of Palestine"
+    ],
+    "region": "Asie",
+    "capital": "Ramallah",
+    "difficulty": "hard"
+  },
+  {
+    "code": "PA",
+    "name_fr": "Panama",
+    "name_en": "Panama",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Panama City",
+    "difficulty": "hard"
+  },
+  {
+    "code": "PG",
+    "name_fr": "Papouasie-Nouvelle-Guinée",
+    "name_en": "Papua New Guinea",
+    "aliases": [],
+    "region": "Océanie",
+    "capital": "Port Moresby",
+    "difficulty": "medium"
+  },
+  {
+    "code": "PY",
+    "name_fr": "Paraguay",
+    "name_en": "Paraguay",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Asunción",
+    "difficulty": "medium"
+  },
+  {
+    "code": "NL",
+    "name_fr": "Pays-Bas",
+    "name_en": "Netherlands",
+    "aliases": [
+      "Hollande",
+      "Holland"
+    ],
+    "region": "Europe",
+    "capital": "Amsterdam",
+    "difficulty": "easy"
+  },
+  {
+    "code": "PH",
+    "name_fr": "Philippines",
+    "name_en": "Philippines",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Manila",
+    "difficulty": "easy"
+  },
+  {
+    "code": "PT",
+    "name_fr": "Portugal",
+    "name_en": "Portugal",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Lisbon",
+    "difficulty": "easy"
+  },
+  {
+    "code": "PE",
+    "name_fr": "Pérou",
+    "name_en": "Peru",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Lima",
+    "difficulty": "easy"
+  },
+  {
+    "code": "QA",
+    "name_fr": "Qatar",
+    "name_en": "Qatar",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Doha",
+    "difficulty": "hard"
+  },
+  {
+    "code": "CD",
+    "name_fr": "RD Congo",
+    "name_en": "DR Congo",
+    "aliases": [
+      "RDC",
+      "République démocratique du Congo",
+      "DRC",
+      "Congo-Kinshasa",
+      "Congo (Rép. dém.)",
+      "Democratic Republic of the Congo"
+    ],
+    "region": "Afrique",
+    "capital": "Kinshasa",
+    "difficulty": "easy"
+  },
+  {
+    "code": "RO",
+    "name_fr": "Roumanie",
+    "name_en": "Romania",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Bucharest",
+    "difficulty": "easy"
+  },
+  {
+    "code": "GB",
+    "name_fr": "Royaume-Uni",
+    "name_en": "United Kingdom",
+    "aliases": [
+      "UK",
+      "Grande-Bretagne",
+      "Great Britain",
+      "United Kingdom"
+    ],
+    "region": "Europe",
+    "capital": "London",
+    "difficulty": "easy"
+  },
+  {
+    "code": "RU",
+    "name_fr": "Russie",
+    "name_en": "Russia",
+    "aliases": [
+      "Russian Federation"
+    ],
+    "region": "Europe",
+    "capital": "Moscow",
+    "difficulty": "easy"
+  },
+  {
+    "code": "RW",
+    "name_fr": "Rwanda",
+    "name_en": "Rwanda",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Kigali",
+    "difficulty": "hard"
+  },
+  {
+    "code": "CF",
+    "name_fr": "République centrafricaine",
+    "name_en": "Central African Republic",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Bangui",
+    "difficulty": "medium"
+  },
+  {
+    "code": "DO",
+    "name_fr": "République dominicaine",
+    "name_en": "Dominican Republic",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Santo Domingo",
+    "difficulty": "hard"
+  },
+  {
+    "code": "KN",
+    "name_fr": "Saint-Christophe-et-Niévès",
+    "name_en": "Saint Kitts and Nevis",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Basseterre",
+    "difficulty": "hard"
+  },
+  {
+    "code": "SM",
+    "name_fr": "Saint-Marin",
+    "name_en": "San Marino",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "City of San Marino",
+    "difficulty": "medium"
+  },
+  {
+    "code": "VC",
+    "name_fr": "Saint-Vincent-et-les-Grenadines",
+    "name_en": "Saint Vincent and the Grenadines",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Kingstown",
+    "difficulty": "hard"
+  },
+  {
+    "code": "LC",
+    "name_fr": "Sainte-Lucie",
+    "name_en": "Saint Lucia",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Castries",
+    "difficulty": "hard"
+  },
+  {
+    "code": "SV",
+    "name_fr": "Salvador",
+    "name_en": "El Salvador",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "San Salvador",
+    "difficulty": "hard"
+  },
+  {
+    "code": "WS",
+    "name_fr": "Samoa",
+    "name_en": "Samoa",
+    "aliases": [],
+    "region": "Océanie",
+    "capital": "Apia",
+    "difficulty": "hard"
+  },
+  {
+    "code": "ST",
+    "name_fr": "Sao Tomé-et-Principe",
+    "name_en": "São Tomé and Príncipe",
+    "aliases": [
+      "São Tomé et Príncipe"
+    ],
+    "region": "Afrique",
+    "capital": "São Tomé",
+    "difficulty": "hard"
+  },
+  {
+    "code": "RS",
+    "name_fr": "Serbie",
+    "name_en": "Serbia",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Belgrade",
+    "difficulty": "medium"
+  },
+  {
+    "code": "SC",
+    "name_fr": "Seychelles",
+    "name_en": "Seychelles",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Victoria",
+    "difficulty": "hard"
+  },
+  {
+    "code": "SL",
+    "name_fr": "Sierra Leone",
+    "name_en": "Sierra Leone",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Freetown",
+    "difficulty": "hard"
+  },
+  {
+    "code": "SG",
+    "name_fr": "Singapour",
+    "name_en": "Singapore",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Singapore",
+    "difficulty": "easy"
+  },
+  {
+    "code": "SK",
+    "name_fr": "Slovaquie",
+    "name_en": "Slovakia",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Bratislava",
+    "difficulty": "medium"
+  },
+  {
+    "code": "SI",
+    "name_fr": "Slovénie",
+    "name_en": "Slovenia",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Ljubljana",
+    "difficulty": "medium"
+  },
+  {
+    "code": "SO",
+    "name_fr": "Somalie",
+    "name_en": "Somalia",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Mogadishu",
+    "difficulty": "medium"
+  },
+  {
+    "code": "SD",
+    "name_fr": "Soudan",
+    "name_en": "Sudan",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Khartoum",
+    "difficulty": "medium"
+  },
+  {
+    "code": "SS",
+    "name_fr": "Soudan du Sud",
+    "name_en": "South Sudan",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Juba",
+    "difficulty": "medium"
+  },
+  {
+    "code": "LK",
+    "name_fr": "Sri Lanka",
+    "name_en": "Sri Lanka",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Colombo",
+    "difficulty": "hard"
+  },
+  {
+    "code": "CH",
+    "name_fr": "Suisse",
+    "name_en": "Switzerland",
+    "aliases": [
+      "Suisse",
+      "Switzerland"
+    ],
+    "region": "Europe",
+    "capital": "Bern",
+    "difficulty": "easy"
+  },
+  {
+    "code": "SR",
+    "name_fr": "Suriname",
+    "name_en": "Suriname",
+    "aliases": [
+      "Surinam"
+    ],
+    "region": "Amériques",
+    "capital": "Paramaribo",
+    "difficulty": "medium"
+  },
+  {
+    "code": "SE",
+    "name_fr": "Suède",
+    "name_en": "Sweden",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Stockholm",
+    "difficulty": "easy"
+  },
+  {
+    "code": "SY",
+    "name_fr": "Syrie",
+    "name_en": "Syria",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Damascus",
+    "difficulty": "medium"
+  },
+  {
+    "code": "SN",
+    "name_fr": "Sénégal",
+    "name_en": "Senegal",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Dakar",
+    "difficulty": "easy"
+  },
+  {
+    "code": "TJ",
+    "name_fr": "Tadjikistan",
+    "name_en": "Tajikistan",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Dushanbe",
+    "difficulty": "hard"
+  },
+  {
+    "code": "TZ",
+    "name_fr": "Tanzanie",
+    "name_en": "Tanzania",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Dodoma",
+    "difficulty": "medium"
+  },
+  {
+    "code": "TW",
+    "name_fr": "Taïwan",
+    "name_en": "Taiwan",
+    "aliases": [
+      "Taiwan"
+    ],
+    "region": "Asie",
+    "capital": "Taipei",
+    "difficulty": "hard"
+  },
+  {
+    "code": "TD",
+    "name_fr": "Tchad",
+    "name_en": "Chad",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "N'Djamena",
+    "difficulty": "medium"
+  },
+  {
+    "code": "CZ",
+    "name_fr": "Tchéquie",
+    "name_en": "Czechia",
+    "aliases": [
+      "République tchèque",
+      "Czech Republic"
+    ],
+    "region": "Europe",
+    "capital": "Prague",
+    "difficulty": "easy"
+  },
+  {
+    "code": "TH",
+    "name_fr": "Thaïlande",
+    "name_en": "Thailand",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Bangkok",
+    "difficulty": "easy"
+  },
+  {
+    "code": "TL",
+    "name_fr": "Timor oriental",
+    "name_en": "Timor-Leste",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Dili",
+    "difficulty": "hard"
+  },
+  {
+    "code": "TG",
+    "name_fr": "Togo",
+    "name_en": "Togo",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Lomé",
+    "difficulty": "hard"
+  },
+  {
+    "code": "TO",
+    "name_fr": "Tonga",
+    "name_en": "Tonga",
+    "aliases": [],
+    "region": "Océanie",
+    "capital": "Nuku'alofa",
+    "difficulty": "hard"
+  },
+  {
+    "code": "TT",
+    "name_fr": "Trinité-et-Tobago",
+    "name_en": "Trinidad and Tobago",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Port of Spain",
+    "difficulty": "hard"
+  },
+  {
+    "code": "TN",
+    "name_fr": "Tunisie",
+    "name_en": "Tunisia",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Tunis",
+    "difficulty": "easy"
+  },
+  {
+    "code": "TM",
+    "name_fr": "Turkménistan",
+    "name_en": "Turkmenistan",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Ashgabat",
+    "difficulty": "medium"
+  },
+  {
+    "code": "TR",
+    "name_fr": "Turquie",
+    "name_en": "Türkiye",
+    "aliases": [
+      "Turquie",
+      "Türkiye",
+      "Turkey"
+    ],
+    "region": "Asie",
+    "capital": "Ankara",
+    "difficulty": "easy"
+  },
+  {
+    "code": "TV",
+    "name_fr": "Tuvalu",
+    "name_en": "Tuvalu",
+    "aliases": [],
+    "region": "Océanie",
+    "capital": "Funafuti",
+    "difficulty": "hard"
+  },
+  {
+    "code": "UA",
+    "name_fr": "Ukraine",
+    "name_en": "Ukraine",
+    "aliases": [],
+    "region": "Europe",
+    "capital": "Kyiv",
+    "difficulty": "easy"
+  },
+  {
+    "code": "UY",
+    "name_fr": "Uruguay",
+    "name_en": "Uruguay",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Montevideo",
+    "difficulty": "easy"
+  },
+  {
+    "code": "VU",
+    "name_fr": "Vanuatu",
+    "name_en": "Vanuatu",
+    "aliases": [],
+    "region": "Océanie",
+    "capital": "Port Vila",
+    "difficulty": "hard"
+  },
+  {
+    "code": "VA",
+    "name_fr": "Vatican",
+    "name_en": "Vatican City",
+    "aliases": [
+      "Cité du Vatican",
+      "Vatican City",
+      "Saint-Siège"
+    ],
+    "region": "Europe",
+    "capital": "Vatican City",
+    "difficulty": "medium"
+  },
+  {
+    "code": "VE",
+    "name_fr": "Venezuela",
+    "name_en": "Venezuela",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Caracas",
+    "difficulty": "medium"
+  },
+  {
+    "code": "VN",
+    "name_fr": "Viêt Nam",
+    "name_en": "Vietnam",
+    "aliases": [
+      "Vietnam"
+    ],
+    "region": "Asie",
+    "capital": "Hanoi",
+    "difficulty": "easy"
+  },
+  {
+    "code": "YE",
+    "name_fr": "Yémen",
+    "name_en": "Yemen",
+    "aliases": [],
+    "region": "Asie",
+    "capital": "Sana'a",
+    "difficulty": "medium"
+  },
+  {
+    "code": "ZM",
+    "name_fr": "Zambie",
+    "name_en": "Zambia",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Lusaka",
+    "difficulty": "medium"
+  },
+  {
+    "code": "ZW",
+    "name_fr": "Zimbabwe",
+    "name_en": "Zimbabwe",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Harare",
+    "difficulty": "medium"
+  },
+  {
+    "code": "EG",
+    "name_fr": "Égypte",
+    "name_en": "Egypt",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Cairo",
+    "difficulty": "easy"
+  },
+  {
+    "code": "AE",
+    "name_fr": "Émirats arabes unis",
+    "name_en": "United Arab Emirates",
+    "aliases": [
+      "EAU",
+      "UAE",
+      "Dubaï"
+    ],
+    "region": "Asie",
+    "capital": "Abu Dhabi",
+    "difficulty": "easy"
+  },
+  {
+    "code": "EC",
+    "name_fr": "Équateur",
+    "name_en": "Ecuador",
+    "aliases": [],
+    "region": "Amériques",
+    "capital": "Quito",
+    "difficulty": "medium"
+  },
+  {
+    "code": "ER",
+    "name_fr": "Érythrée",
+    "name_en": "Eritrea",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Asmara",
+    "difficulty": "hard"
+  },
+  {
+    "code": "US",
+    "name_fr": "États-Unis",
+    "name_en": "United States",
+    "aliases": [
+      "USA",
+      "Etats Unis",
+      "America",
+      "United States of America"
+    ],
+    "region": "Amériques",
+    "capital": "Washington D.C.",
+    "difficulty": "easy"
+  },
+  {
+    "code": "ET",
+    "name_fr": "Éthiopie",
+    "name_en": "Ethiopia",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Addis Ababa",
+    "difficulty": "easy"
+  },
+  {
+    "code": "MU",
+    "name_fr": "Île Maurice",
+    "name_en": "Mauritius",
+    "aliases": [],
+    "region": "Afrique",
+    "capital": "Port Louis",
+    "difficulty": "hard"
+  },
+  {
+    "code": "MH",
+    "name_fr": "Îles Marshall",
+    "name_en": "Marshall Islands",
+    "aliases": [],
+    "region": "Océanie",
+    "capital": "Majuro",
+    "difficulty": "hard"
+  },
+  {
+    "code": "SB",
+    "name_fr": "Îles Salomon",
+    "name_en": "Solomon Islands",
+    "aliases": [],
+    "region": "Océanie",
+    "capital": "Honiara",
+    "difficulty": "hard"
+  }
+]

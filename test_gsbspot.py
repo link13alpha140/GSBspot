@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from data.borders import BORDER_GRAPH
+from data.flags import FLAG_CATALOG
 from data.movies import MOVIE_CATALOG
 from server import ROOMS, app
 
@@ -20,8 +21,10 @@ def test_health_and_large_catalogs():
     assert h["countries"] >= 150
     assert h["movies"] >= 500
     assert h["trailers"] >= 500
+    assert h["flags"] >= 190
     assert len(client.get("/api/catalog/countries").json()) >= 150
     assert len(client.get("/api/catalog/movies").json()) >= 500
+    assert len(client.get("/api/catalog/flags").json()) >= 190
 
 
 def test_authentic_borderspot_rules_and_western_sahara():
@@ -214,3 +217,87 @@ def test_moviespot_trailer_clues_progression_and_broken_fallback():
         _ = recv_state(ws2)
         assert st1["moviespot_difficulty_mode"] == "hard"
         assert st1["next_difficulty"] == "hard"
+
+
+def test_flagspot_progressive_peeks_scoring_and_five_attempts():
+    client = TestClient(app)
+    with client.websocket_connect("/ws") as ws1, client.websocket_connect("/ws") as ws2:
+        ws1.send_json({"action": "create_room", "name": "Aramis", "color": "#3b82f6", "game_type": "flagspot"})
+        st1 = recv_state(ws1)
+        code = st1["code"]
+        assert st1["game_type"] == "flagspot"
+
+        ws2.send_json({"action": "join_room", "code": code, "name": "Pote", "color": "#10b981"})
+        _ = recv_state(ws1)
+        _ = recv_state(ws2)
+
+        ws1.send_json({"action": "start_round"})
+        st1 = recv_state(ws1)
+        st2 = recv_state(ws2)
+        assert st1["phase"] == "playing"
+        assert st1["difficulty"] == "easy"
+        fs1 = st1["flagspot"]
+        assert fs1["max_attempts"] == 5
+        assert fs1["peeks_count"] == 0
+        assert fs1["potential_score"] == 1000
+        assert fs1["first_peek_free"] is True
+        assert "answer" not in fs1
+
+        # Covered card image loads cleanly
+        r0 = client.get(fs1["flag_url"])
+        assert r0.status_code == 200
+        assert r0.headers["content-type"].startswith("image/jpeg")
+
+        # 1st peek is free and increases next_radius_px
+        r_before = fs1["next_radius_px"]
+        ws1.send_json({"action": "flag_peek", "x": 0.25, "y": 0.5})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        fs1 = st1["flagspot"]
+        assert fs1["peeks_count"] == 1
+        assert fs1["potential_score"] == 1000
+        assert fs1["revealed_pct"] > 0.0
+        assert fs1["next_radius_px"] > r_before
+
+        # More peeks grow larger and reduce potential score
+        r_second = fs1["next_radius_px"]
+        ws1.send_json({"action": "flag_peek", "x": 0.75, "y": 0.5})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        ws1.send_json({"action": "flag_peek", "x": 0.5, "y": 0.25})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        fs1 = st1["flagspot"]
+        assert fs1["peeks_count"] == 3
+        assert fs1["next_radius_px"] > r_second
+        assert fs1["potential_score"] < 1000
+
+        r3 = client.get(fs1["flag_url"])
+        assert r3.status_code == 200 and len(r3.content) > 2000
+
+        # Player 1 solves on 1st attempt after 3 peeks
+        target = FLAG_CATALOG.by_code[ROOMS[code].flag_code]
+        expected_base = fs1["potential_score"]
+        ws1.send_json({"action": "guess_flag", "country": target.name_fr})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert st1["flagspot"]["my_solved"] is True
+        assert st1["flagspot"]["reveal"] is True
+        assert st1["flagspot"]["answer"]["code"] == target.code
+        p1 = next(p for p in st1["players"] if p["name"] == "Aramis")
+        assert p1["round_score"] == expected_base + 150
+
+        # Player 2 burns all 5 wrong attempts -> auto gave_up -> round_over
+        wrong_flags = [f for f in FLAG_CATALOG.flags if f.code != target.code][:5]
+        for wf in wrong_flags:
+            ws2.send_json({"action": "guess_flag", "country": wf.name_fr})
+            st1 = recv_state(ws1)
+            st2 = recv_state(ws2)
+        assert st2["flagspot"]["my_gave_up"] is True
+        assert st1["phase"] == "round_over"
+
+        # Round 2 progresses automatically to medium
+        ws1.send_json({"action": "start_round"})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert st1["difficulty"] == "medium"
