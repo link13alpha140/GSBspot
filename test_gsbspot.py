@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 from data.borders import BORDER_GRAPH
 from data.clues import CLUE_BY_ID
 from data.flags import FLAG_CATALOG
+from data.gamedle import GAMEDLE_CATALOG
 from data.movies import MOVIE_CATALOG
 from data.music import MUSIC_CATALOG
 from data.words import SPELL_BY_ID
@@ -31,11 +32,13 @@ def test_health_and_large_catalogs():
     assert h["spell_words"] >= 100
     assert h["clue_worlds"] >= 20
     assert h["rank_categories"] >= 18
+    assert h["gamedle_games"] >= 110
     assert len(client.get("/api/catalog/countries").json()) >= 150
     assert len(client.get("/api/catalog/movies").json()) >= 500
     assert len(client.get("/api/catalog/flags").json()) >= 190
     assert len(client.get("/api/catalog/songs").json()) >= 200
     assert len(client.get("/api/catalog/albums").json()) >= 150
+    assert len(client.get("/api/catalog/gamedle").json()) >= 110
 
 
 def test_authentic_borderspot_rules_and_western_sahara():
@@ -482,7 +485,7 @@ def test_shuffle_mode_picks_random_games_and_difficulties():
         assert st["phase"] == "lobby"
 
         seen_games = []
-        for _ in range(14):
+        for _ in range(15):
             ws1.send_json({"action": "start_round"})
             st = recv_state(ws1)
             assert st["shuffle_mode"] is True
@@ -494,4 +497,94 @@ def test_shuffle_mode_picks_random_games_and_difficulties():
             st = recv_state(ws1)
             assert st["phase"] == "round_over"
 
-        assert len(set(seen_games)) == 14
+        assert len(set(seen_games)) == 15
+
+
+def test_gamedle_columns_arrows_hints_and_multiplayer():
+    client = TestClient(app)
+    with client.websocket_connect("/ws") as ws1, client.websocket_connect("/ws") as ws2:
+        ws1.send_json({"action": "create_room", "name": "Aramis", "color": "#3b82f6", "game_type": "gamedle"})
+        st1 = recv_state(ws1)
+        code = st1["code"]
+        assert st1["game_type"] == "gamedle"
+
+        ws2.send_json({"action": "join_room", "code": code, "name": "Pote", "color": "#10b981"})
+        _ = recv_state(ws1)
+        _ = recv_state(ws2)
+
+        ws1.send_json({"action": "start_round"})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert st1["phase"] == "playing"
+        gd1 = st1["gamedle"]
+        assert len(gd1["columns"]) == 6
+        assert gd1["attempts_count"] == 0
+        assert gd1["hints"] == []
+        assert gd1["next_hint_at"] == 4
+        assert "answer" not in gd1
+
+        target = GAMEDLE_CATALOG.by_id[ROOMS[code].extra["game_id"]]
+        wrong_games = [g for g in GAMEDLE_CATALOG.games if g.id != target.id][:7]
+
+        # Make 1st wrong guess and check comparative cells + arrow direction
+        g0 = wrong_games[0]
+        ws1.send_json({"action": "guess_gamedle", "title": g0.title})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        gd1 = st1["gamedle"]
+        assert gd1["attempts_count"] == 1
+        row0 = gd1["rows"][0]
+        assert row0["correct"] is False
+        year_cell = next(c for c in row0["cells"] if c["key"] == "year")
+        if target.year > g0.year:
+            assert year_cell["arrow"] == "up"
+        elif target.year < g0.year:
+            assert year_cell["arrow"] == "down"
+        else:
+            assert year_cell["state"] == "exact" and year_cell["arrow"] is None
+
+        # Duplicate guess should be ignored (toast only, no room_state broadcast)
+        ws1.send_json({"action": "guess_gamedle", "title": g0.title})
+        dup_msg = ws1.receive_json()
+        assert dup_msg["type"] == "toast"
+
+        # 3 more wrong guesses -> 4 total -> Hint 1 (country) unlocks automatically
+        for wg in wrong_games[1:4]:
+            ws1.send_json({"action": "guess_gamedle", "title": wg.title})
+            st1 = recv_state(ws1)
+            _ = recv_state(ws2)
+        gd1 = st1["gamedle"]
+        assert gd1["attempts_count"] == 4
+        assert len(gd1["hints"]) == 1
+        assert gd1["hints"][0]["value"] == target.country
+        assert gd1["next_hint_at"] == 7
+
+        # 3 more wrong guesses -> 7 total -> Hint 2 (clue) unlocks automatically
+        for wg in wrong_games[4:7]:
+            ws1.send_json({"action": "guess_gamedle", "title": wg.title})
+            st1 = recv_state(ws1)
+            _ = recv_state(ws2)
+        gd1 = st1["gamedle"]
+        assert gd1["attempts_count"] == 7
+        assert len(gd1["hints"]) == 2
+        assert gd1["hints"][1]["value"] == target.clue
+        assert gd1["next_hint_at"] is None
+
+        # Now solve with exact target title
+        ws1.send_json({"action": "guess_gamedle", "title": target.title})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert st1["gamedle"]["my_solved"] is True
+        assert st1["gamedle"]["reveal"] is True
+        assert st1["gamedle"]["answer"]["id"] == target.id
+        assert st1["gamedle"]["rows"][0]["correct"] is True
+        assert all(c["state"] == "exact" for c in st1["gamedle"]["rows"][0]["cells"])
+        p1 = next(p for p in st1["players"] if p["name"] == "Aramis")
+        assert p1["round_score"] >= 350
+
+        # Player 2 gives up -> round_over
+        ws2.send_json({"action": "give_up"})
+        st1 = recv_state(ws1)
+        st2 = recv_state(ws2)
+        assert st1["phase"] == "round_over"
+        assert st2["gamedle"]["reveal"] is True

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://www.youtube.com">
   <link rel="preconnect" href="https://i.ytimg.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=8" />
+  <link rel="stylesheet" href="/static/style.css?v=9" />
 </head>
 <body>
   <div id="toast-container"></div>
@@ -21,7 +21,7 @@
         <span class="brand-dot"></span>
         <h1>GSBspot</h1>
       </div>
-      <p class="brand-sub">14 mini-jeux multijoueurs temps réel entre potes</p>
+      <p class="brand-sub">15 mini-jeux multijoueurs temps réel entre potes</p>
     </header>
 
     <section class="panel profile-panel">
@@ -59,7 +59,8 @@
     </section>
 
     <nav class="cat-tabs" id="cat-tabs">
-      <button type="button" class="cat-tab active" data-cat="all">Tous (15)</button>
+      <button type="button" class="cat-tab active" data-cat="all">Tous (16)</button>
+      <button type="button" class="cat-tab" data-cat="dle">-dle (1)</button>
       <button type="button" class="cat-tab" data-cat="geo">Géo (2)</button>
       <button type="button" class="cat-tab" data-cat="media">Ciné & Musique (4)</button>
       <button type="button" class="cat-tab" data-cat="words">Mots & Quiz (4)</button>
@@ -69,13 +70,25 @@
     <section class="games-grid" id="games-grid">
       <button type="button" class="game-tile selected shuffle-tile" data-game="shuffle" data-cat="all" data-title="Shuffle (Aléatoire)">
         <div class="tile-banner">
-          <img src="/static/img/shuffle.jpg?v=8" alt="Shuffle" loading="eager" />
-          <span class="tile-pill">14 jeux · Aléatoire</span>
+          <img src="/static/img/shuffle.jpg?v=9" alt="Shuffle" loading="eager" />
+          <span class="tile-pill">15 jeux · Aléatoire</span>
           <span class="tile-selected-badge">Sélectionné</span>
         </div>
         <div class="tile-body">
           <h2>Shuffle</h2>
           <p>Un mode et une difficulté tirés au hasard à chaque nouvelle manche pour tout découvrir.</p>
+        </div>
+      </button>
+
+      <button type="button" class="game-tile" data-game="gamedle" data-cat="dle" data-title="Gamedle">
+        <div class="tile-banner">
+          <img src="/static/img/gamedle.jpg?v=9" alt="Gamedle" loading="eager" />
+          <span class="tile-pill">120+ jeux vidéo</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Gamedle</h2>
+          <p>Devine le jeu vidéo secret grâce aux colonnes (Année, Genres, Studio, Plateformes, Mode, Note).</p>
         </div>
       </button>
 
@@ -269,6 +282,9 @@
         <label for="mode-select" class="code-label">JEU</label>
         <select id="mode-select" class="mode-select">
           <option value="shuffle">Shuffle (Jeu & difficulté aléatoires)</option>
+          <optgroup label="Univers -dle">
+            <option value="gamedle">Gamedle (Jeux vidéo)</option>
+          </optgroup>
           <optgroup label="Géographie">
             <option value="borderspot">Borderspot (Globe 3D)</option>
             <option value="flagspot">Flagspot (Drapeaux)</option>
@@ -939,6 +955,47 @@
           </div>
         </div>
 
+        <!-- 15. GAMEDLE (VIDEO GAMES -DLE) -->
+        <div id="gamedle-panel" class="arena hidden">
+          <div class="panel mv-header">
+            <div class="mv-header-left">
+              <span class="diff-badge">Gamedle</span>
+              <span id="gd-hint-progress" class="muted-sm">Indice 1 après 4 essais · Indice 2 après 7 essais</span>
+            </div>
+            <span id="gd-attempts-badge" class="stat-chip mono">0 essai(s)</span>
+          </div>
+
+          <div id="gd-reveal" class="panel fs-reveal-box hidden">
+            <span class="kicker">JEU VIDÉO RÉVÉLÉ</span>
+            <h3 id="gd-reveal-title"></h3>
+            <p id="gd-reveal-meta" class="muted-sm"></p>
+            <p id="gd-reveal-clue" class="muted-sm" style="margin-top:4px;"></p>
+          </div>
+
+          <div id="gd-hints-box" class="panel clues-panel hidden"></div>
+
+          <div class="panel guess-bar" id="gd-controls">
+            <div class="ac-wrap">
+              <input id="gd-input" type="text" placeholder="Tape un jeu vidéo (ex : Minecraft, GTA V, Elden Ring…)" autocomplete="off" />
+              <div id="gd-dropdown" class="ac-dropdown hidden"></div>
+            </div>
+            <button id="gd-submit" type="button" class="btn btn-primary">Valider</button>
+            <button id="gd-giveup" type="button" class="btn btn-ghost-danger">Abandonner</button>
+          </div>
+
+          <div class="panel gd-table-panel">
+            <div class="gd-legend">
+              <span><i class="swatch s-tick"></i>Exact</span>
+              <span><i class="swatch s-wave"></i>Partiel / Proche</span>
+              <span><i class="swatch s-cross"></i>Différent</span>
+              <span class="muted-sm">▲ Plus haut / récent · ▼ Plus bas / ancien</span>
+            </div>
+            <div class="gd-scroll">
+              <div id="gd-grid" class="gd-grid"></div>
+            </div>
+          </div>
+        </div>
+
         <!-- ROUND OVER BAR -->
         <div id="round-over-bar" class="panel round-over hidden">
           <div>
@@ -960,9 +1017,9 @@
     </div>
   </main>
 
-  <script src="/static/globe.js?v=8"></script>
-  <script src="/static/moviespot_player.js?v=8"></script>
-  <script src="/static/extra_games.js?v=8"></script>
-  <script src="/static/app.js?v=8"></script>
+  <script src="/static/globe.js?v=9"></script>
+  <script src="/static/moviespot_player.js?v=9"></script>
+  <script src="/static/extra_games.js?v=9"></script>
+  <script src="/static/app.js?v=9"></script>
 </body>
 </html>

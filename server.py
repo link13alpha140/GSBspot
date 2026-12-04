@@ -43,6 +43,7 @@ from data.ranks import RANK_CATEGORIES, score_rank_consensus
 from data.words import SPELL_BY_ID, SPELL_WORDS, WORDSPOT_SECRETS, get_spell_audio_bytes
 from data.facts import FACTS
 from data.clues import CLUE_WORLDS
+from data.gamedle import GAMEDLE_CATALOG
 from games_extra import (
     EXTRA_GAME_TYPES,
     handle_extra_action,
@@ -163,7 +164,7 @@ ALL_PLAYABLE_GAMES: list[str] = [
     "borderspot", "flagspot", "moviespot", "affichespot",
     "songspot", "coverspot", "wordspot", "cluespot",
     "spellspot", "factspot", "colorspot", "countspot",
-    "rankspot", "ricochet",
+    "rankspot", "ricochet", "gamedle",
 ]
 
 GAME_LABELS: dict[str, str] = {
@@ -182,6 +183,7 @@ GAME_LABELS: dict[str, str] = {
     "countspot": "Countspot",
     "rankspot": "Rankspot",
     "ricochet": "Ricochet",
+    "gamedle": "Gamedle",
 }
 
 
@@ -939,6 +941,7 @@ async def health() -> dict[str, Any]:
         "spell_words": len(SPELL_WORDS),
         "clue_worlds": len(CLUE_WORLDS),
         "rank_categories": len(RANK_CATEGORIES),
+        "gamedle_games": len(GAMEDLE_CATALOG.games),
     }
 
 
@@ -965,6 +968,11 @@ async def catalog_songs() -> list[dict]:
 @app.get("/api/catalog/albums")
 async def catalog_albums() -> list[dict]:
     return MUSIC_CATALOG.serialize_albums_autocomplete()
+
+
+@app.get("/api/catalog/gamedle")
+async def catalog_gamedle() -> list[dict]:
+    return GAMEDLE_CATALOG.serialize_autocomplete()
 
 
 @app.get("/api/song/{room_code}/{round_token}")

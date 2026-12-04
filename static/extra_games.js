@@ -11,6 +11,7 @@
   let getStateFn = () => null;
   let songsCatalog = [];
   let albumsCatalog = [];
+  let gamedleCatalog = [];
 
   // --- Songspot audio state ---
   const songAudio = new Audio();
@@ -113,11 +114,13 @@
     wireCountspot();
     wireSpellspot();
     wireRicochet();
+    wireGamedle();
   }
 
-  function setCatalogs(songs, albums) {
+  function setCatalogs(songs, albums, gamedle) {
     songsCatalog = songs || [];
     albumsCatalog = albums || [];
+    gamedleCatalog = gamedle || [];
   }
 
   // =========================================================================
@@ -1319,6 +1322,111 @@
     });
   }
 
+  // =========================================================================
+  // 11. GAMEDLE (Video Game -dle comparative grid)
+  // =========================================================================
+  function wireGamedle() {
+    wireAcFn(
+      $("gd-input"),
+      $("gd-dropdown"),
+      () => {
+        const guessed = new Set(getStateFn()?.gamedle?.guessed_ids || []);
+        return gamedleCatalog
+          .filter((g) => !guessed.has(g.id))
+          .map((g) => ({
+            label: g.title,
+            sub: "",
+            value: g.title,
+            search: normalizeFn([g.title, ...(g.aliases || [])].join(" ")),
+          }));
+      },
+      (val) => submitGamedleGuess(val),
+    );
+    $("gd-submit").onclick = () => submitGamedleGuess($("gd-input").value);
+    $("gd-giveup").onclick = () => sendWsFn({ action: "give_up" });
+  }
+
+  function submitGamedleGuess(val) {
+    const clean = (val || "").trim();
+    if (!clean) return;
+    $("gd-input").value = "";
+    sendWsFn({ action: "guess_gamedle", title: clean });
+  }
+
+  function renderGamedle(state) {
+    const gd = state.gamedle;
+    const locked = state.phase !== "playing" || gd.my_solved || gd.my_gave_up;
+    const att = gd.attempts_count || 0;
+
+    $("gd-attempts-badge").textContent = `${att} essai${att > 1 ? "s" : ""}`;
+    if (gd.reveal || gd.next_hint_at == null) {
+      $("gd-hint-progress").textContent = "Tous les indices débloqués";
+    } else {
+      const rem = Math.max(1, gd.next_hint_at - att);
+      const which = gd.next_hint_at === 4 ? "Indice 1 (pays)" : "Indice 2 (description)";
+      $("gd-hint-progress").textContent = `${which} dans ${rem} essai${rem > 1 ? "s" : ""}`;
+    }
+
+    $("gd-controls").classList.toggle("hidden", locked);
+
+    const hintsBox = $("gd-hints-box");
+    hintsBox.innerHTML = "";
+    const hints = gd.hints || [];
+    hintsBox.classList.toggle("hidden", !hints.length);
+    hints.forEach((h) => {
+      const row = document.createElement("div");
+      row.className = "clue-row";
+      row.innerHTML = `<div class="clue-k">${escapeHtmlFn(h.label)}</div><div class="clue-v">${escapeHtmlFn(h.value)}</div>`;
+      hintsBox.appendChild(row);
+    });
+
+    if (gd.reveal && gd.answer) {
+      const ans = gd.answer;
+      $("gd-reveal").classList.remove("hidden");
+      $("gd-reveal-title").textContent = ans.title;
+      const genres = (ans.genres || []).join(", ");
+      const plats = (ans.platforms || []).join(", ");
+      $("gd-reveal-meta").textContent = `${ans.year} · ${ans.studio} (${ans.country}) · ${genres} · ${plats} · ${ans.mode} · Note ${ans.metacritic}`;
+      $("gd-reveal-clue").textContent = ans.clue || "";
+    } else {
+      $("gd-reveal").classList.add("hidden");
+    }
+
+    const grid = $("gd-grid");
+    grid.innerHTML = "";
+
+    const headRow = document.createElement("div");
+    headRow.className = "gd-row gd-head-row";
+    headRow.innerHTML = `<div class="gd-head-cell gd-head-title">Jeu</div>` +
+      (gd.columns || []).map((col) => `<div class="gd-head-cell">${escapeHtmlFn(col.label)}</div>`).join("");
+    grid.appendChild(headRow);
+
+    const rows = gd.rows || [];
+    if (!rows.length) {
+      const empty = document.createElement("div");
+      empty.className = "gd-empty";
+      empty.textContent = "Propose un premier jeu vidéo pour révéler les indices par colonne (Année, Genres, Studio, Plateformes, Mode, Note).";
+      grid.appendChild(empty);
+      return;
+    }
+
+    rows.forEach((r) => {
+      const rowEl = document.createElement("div");
+      rowEl.className = "gd-row";
+      const titleCls = r.correct ? "gd-cell gd-title-cell exact" : "gd-cell gd-title-cell";
+      let html = `<div class="${titleCls}">${escapeHtmlFn(r.title)}</div>`;
+      (r.cells || []).forEach((cell) => {
+        const stCls = cell.state === "exact" ? "exact" : (cell.state === "partial" ? "partial" : "miss");
+        const arrowHtml = cell.arrow === "up"
+          ? `<span class="gd-arrow">▲</span>`
+          : (cell.arrow === "down" ? `<span class="gd-arrow">▼</span>` : "");
+        html += `<div class="gd-cell ${stCls}"><span>${escapeHtmlFn(cell.display)}</span>${arrowHtml}</div>`;
+      });
+      rowEl.innerHTML = html;
+      grid.appendChild(rowEl);
+    });
+  }
+
   function render(state) {
     if (state.songspot) renderSongspot(state);
     if (state.coverspot) renderCoverspot(state);
@@ -1330,6 +1438,7 @@
     if (state.spellspot) renderSpellspot(state);
     if (state.rankspot) renderRankspot(state);
     if (state.ricochet) renderRicochet(state);
+    if (state.gamedle) renderGamedle(state);
   }
 
   window.ExtraGames = { init, setCatalogs, render, stopAll };

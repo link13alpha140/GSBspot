@@ -12,6 +12,7 @@ from data.clues import CLUE_BY_ID, evaluate_clue_guess, pick_clue_world
 from data.colors import evaluate_color_match, hex_to_rgb, pick_random_color, rgb_to_hex
 from data.counts import generate_count_round, score_count_guess
 from data.facts import pick_fact_batch
+from data.gamedle import GAMEDLE_CATALOG, GAMEDLE_COLUMNS
 from data.music import (
     MUSIC_CATALOG,
     MUSIC_DIFFICULTY_LABELS,
@@ -40,6 +41,7 @@ EXTRA_GAME_TYPES = {
     "spellspot",
     "rankspot",
     "ricochet",
+    "gamedle",
 }
 
 
@@ -177,6 +179,14 @@ def init_extra_round(room: Any, random_difficulty: bool = False) -> None:
             "blocks": lvl.blocks,
             "bumpers": lvl.bumpers,
         }
+
+    elif gt == "gamedle":
+        used = room.used_extra.setdefault("gamedle", set())
+        target = GAMEDLE_CATALOG.pick_random(exclude_ids=used)
+        used.add(target.id)
+        if len(used) >= max(1, len(GAMEDLE_CATALOG.games) - 5):
+            used.clear()
+        room.extra = {"game_id": target.id}
 
 
 def serialize_extra_for_player(room: Any, viewer: Any, payload: dict[str, Any]) -> None:
@@ -436,6 +446,33 @@ def serialize_extra_for_player(room: Any, viewer: Any, payload: dict[str, Any]) 
             "reveal": reveal,
         }
         payload["ricochet"] = data
+
+    elif gt == "gamedle":
+        target = GAMEDLE_CATALOG.by_id.get(room.extra.get("game_id"))
+        if not target:
+            return
+        rows = p_extra.get("gamedle_rows", [])
+        att_n = len(rows)
+        hints = []
+        if reveal or att_n >= 4:
+            hints.append({"label": "Pays du studio", "value": target.country})
+        if reveal or att_n >= 7:
+            hints.append({"label": "Indice", "value": target.clue})
+        next_hint_at = None if (reveal or att_n >= 7) else (4 if att_n < 4 else 7)
+        data = {
+            "columns": [{"key": c.key, "label": c.label} for c in GAMEDLE_COLUMNS],
+            "rows": list(reversed(rows)),  # newest guess at the top like Mcdle/Loldle!
+            "guessed_ids": [r["id"] for r in rows],
+            "attempts_count": att_n,
+            "hints": hints,
+            "next_hint_at": next_hint_at,
+            "my_solved": viewer.solved if viewer else False,
+            "my_gave_up": viewer.gave_up if viewer else False,
+            "reveal": reveal,
+        }
+        if reveal:
+            data["answer"] = target.as_dict()
+        payload["gamedle"] = data
 
 
 async def handle_extra_action(
@@ -899,6 +936,52 @@ async def handle_extra_action(
             if is_first:
                 await schedule_finish_countdown(room, 20)
             await broadcast_room(room)
+        return True
+
+    # --- GAMEDLE ---
+    if gt == "gamedle" and action == "guess_gamedle":
+        target = GAMEDLE_CATALOG.by_id.get(room.extra.get("game_id"))
+        if not target:
+            return True
+        raw_title = str(msg.get("title", "")).strip()
+        guess_entry = GAMEDLE_CATALOG.resolve(raw_title)
+        if guess_entry is None:
+            await send_toast(player, "warn", f"Jeu inconnu : « {raw_title} » — choisis dans la liste.")
+            return True
+        rows = player.extra.setdefault("gamedle_rows", [])
+        if any(r["id"] == guess_entry.id for r in rows):
+            await send_toast(player, "info", f"{guess_entry.title} a déjà été proposé.")
+            return True
+
+        compared = GAMEDLE_CATALOG.compare(target, guess_entry)
+        rows.append(compared)
+        player.attempts.append({"guess": guess_entry.title, "correct": compared["correct"]})
+
+        if compared["correct"]:
+            elapsed_ms = int((time.time() - room.round_started_at) * 1000)
+            player.solved = True
+            player.solve_time_ms = elapsed_ms
+            is_first = room.first_solver_id is None
+            if is_first:
+                room.first_solver_id = player.player_id
+            base = max(150, 1200 - (len(rows) - 1) * 110)
+            score = base + (200 if is_first and len(room.players) > 1 else 0)
+            player.round_score = score
+            player.total_score += score
+            await broadcast_event(room, "success", f"{player.name} a trouvé {target.title} en {len(rows)} essai(s) (+{score} pts)")
+            if check_all_players_done(room):
+                await conclude_round(room)
+            else:
+                if is_first:
+                    await schedule_finish_countdown(room, 20)
+                await broadcast_room(room)
+            return True
+
+        if len(rows) == 4:
+            await send_toast(player, "info", "Indice 1 débloqué : pays du studio !")
+        elif len(rows) == 7:
+            await send_toast(player, "info", "Indice 2 débloqué : description du jeu !")
+        await broadcast_room(room)
         return True
 
     return False

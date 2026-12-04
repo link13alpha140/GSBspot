@@ -82,18 +82,19 @@ async function init() {
     getRoomState: () => roomState,
   });
 
-  const [cRes, mRes, fRes, sRes, aRes, gRes] = await Promise.all([
+  const [cRes, mRes, fRes, sRes, aRes, gdRes, gRes] = await Promise.all([
     fetch("/api/catalog/countries").then((r) => r.json()).catch(() => []),
     fetch("/api/catalog/movies").then((r) => r.json()).catch(() => []),
     fetch("/api/catalog/flags").then((r) => r.json()).catch(() => []),
     fetch("/api/catalog/songs").then((r) => r.json()).catch(() => []),
     fetch("/api/catalog/albums").then((r) => r.json()).catch(() => []),
+    fetch("/api/catalog/gamedle").then((r) => r.json()).catch(() => []),
     fetch("/static/world.geojson").then((r) => r.json()).catch(() => null),
   ]);
   countriesCatalog = cRes;
   moviesCatalog = mRes;
   flagsCatalog = fRes;
-  window.ExtraGames?.setCatalogs(sRes, aRes);
+  window.ExtraGames?.setCatalogs(sRes, aRes, gdRes);
   if (gRes) globe.loadGeoJson(gRes);
 
   if (match && $("player-name").value.trim()) {
@@ -504,6 +505,7 @@ function renderRoom(state) {
     "borderspot", "moviespot", "affichespot", "flagspot",
     "songspot", "coverspot", "colorspot", "wordspot", "factspot",
     "cluespot", "countspot", "spellspot", "rankspot", "ricochet",
+    "gamedle",
   ];
   const isLobby = state.phase === "lobby";
   $("lobby-panel").classList.toggle("hidden", !isLobby);
@@ -523,7 +525,7 @@ function renderRoom(state) {
     const modeInfo = {
       shuffle: {
         title: "Mode Shuffle",
-        desc: "À chaque manche, un jeu parmi les 14 et une difficulté sont tirés au hasard (sans répétition avant d'avoir fait le tour).",
+        desc: "À chaque manche, un jeu parmi les 15 et une difficulté sont tirés au hasard (sans répétition avant d'avoir fait le tour).",
       },
       borderspot: {
         title: "Borderspot",
@@ -580,6 +582,10 @@ function renderRoom(state) {
       ricochet: {
         title: "Ricochet",
         desc: "Vise les bons angles, rebondis sur les bumpers et détruis tous les blocs en un minimum de tirs.",
+      },
+      gamedle: {
+        title: "Gamedle",
+        desc: "Devine le jeu vidéo secret grâce aux colonnes comparatives (Année, Genres, Studio, Plateformes, Mode, Note) et aux flèches ▲ / ▼.",
       },
     }[state.game_type] || { title: "GSBspot", desc: "" };
 
@@ -928,8 +934,8 @@ function renderLeaderboard(state) {
           status = `Nettoyé · ${ex.ricochet_shots || 1} tir(s)`;
         } else if (state.game_type === "wordspot") {
           status = `Trouvé · ${ex.word_rows || 1}/6`;
-        } else if (state.game_type === "cluespot") {
-          status = `Trouvé · ${p.attempts_count} essais`;
+        } else if (state.game_type === "cluespot" || state.game_type === "gamedle") {
+          status = `Trouvé · ${p.attempts_count} essai${p.attempts_count > 1 ? "s" : ""}`;
         } else {
           status = `Trouvé · ${sec}`;
         }
@@ -960,6 +966,8 @@ function renderLeaderboard(state) {
         status = "Réfléchit…";
       } else if (state.game_type === "spellspot") {
         status = `Essai ${p.attempts_count + 1}/3`;
+      } else if (state.game_type === "gamedle") {
+        status = `${p.attempts_count} essai${p.attempts_count > 1 ? "s" : ""}`;
       } else {
         status = `Essai ${p.attempts_count + 1}/6`;
       }
