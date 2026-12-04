@@ -1631,6 +1631,117 @@ input[type="number"]:focus { border-color: var(--accent); }
   border: 1px dashed var(--border);
 }
 
+/* Animedle (Anime screenshot gallery + clues) */
+.ad-diff-btn {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.14s, color 0.14s, background-color 0.14s;
+}
+.ad-diff-btn:hover:not(:disabled) { color: var(--ink); border-color: var(--accent); }
+.ad-diff-btn.active {
+  background: var(--blue-soft);
+  border-color: var(--accent);
+  color: #93c5fd;
+}
+.ad-diff-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.ad-stage-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ad-pill {
+  width: 30px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-dim);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: not-allowed;
+  transition: border-color 0.14s, background-color 0.14s, color 0.14s;
+}
+.ad-pill.unlocked {
+  color: var(--ink);
+  border-color: var(--border-strong);
+  background: var(--panel-2);
+  cursor: pointer;
+}
+.ad-pill.unlocked:hover {
+  border-color: var(--accent);
+}
+.ad-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.ad-stage-panel {
+  padding: 12px;
+}
+.ad-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #07080d;
+  border: 1px solid var(--border-strong);
+  user-select: none;
+}
+.ad-still-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ad-still-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(9, 11, 17, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  font-size: 0.76rem;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+}
+.ad-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 52px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(9, 11, 17, 0.72);
+  color: #ffffff;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.14s, border-color 0.14s;
+}
+.ad-nav-btn:hover {
+  background: rgba(59, 130, 246, 0.82);
+  border-color: rgba(147, 197, 253, 0.8);
+}
+.ad-prev { left: 10px; }
+.ad-next { right: 10px; }
+
 @media (max-width: 960px) {
   .games-grid { grid-template-columns: repeat(2, 1fr); }
 }

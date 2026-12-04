@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://www.youtube.com">
   <link rel="preconnect" href="https://i.ytimg.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=9" />
+  <link rel="stylesheet" href="/static/style.css?v=10" />
 </head>
 <body>
   <div id="toast-container"></div>
@@ -21,7 +21,7 @@
         <span class="brand-dot"></span>
         <h1>GSBspot</h1>
       </div>
-      <p class="brand-sub">15 mini-jeux multijoueurs temps réel entre potes</p>
+      <p class="brand-sub">16 mini-jeux multijoueurs temps réel entre potes</p>
     </header>
 
     <section class="panel profile-panel">
@@ -59,8 +59,8 @@
     </section>
 
     <nav class="cat-tabs" id="cat-tabs">
-      <button type="button" class="cat-tab active" data-cat="all">Tous (16)</button>
-      <button type="button" class="cat-tab" data-cat="dle">-dle (1)</button>
+      <button type="button" class="cat-tab active" data-cat="all">Tous (17)</button>
+      <button type="button" class="cat-tab" data-cat="dle">-dle (2)</button>
       <button type="button" class="cat-tab" data-cat="geo">Géo (2)</button>
       <button type="button" class="cat-tab" data-cat="media">Ciné & Musique (4)</button>
       <button type="button" class="cat-tab" data-cat="words">Mots & Quiz (4)</button>
@@ -71,12 +71,24 @@
       <button type="button" class="game-tile selected shuffle-tile" data-game="shuffle" data-cat="all" data-title="Shuffle (Aléatoire)">
         <div class="tile-banner">
           <img src="/static/img/shuffle.jpg?v=9" alt="Shuffle" loading="eager" />
-          <span class="tile-pill">15 jeux · Aléatoire</span>
+          <span class="tile-pill">16 jeux · Aléatoire</span>
           <span class="tile-selected-badge">Sélectionné</span>
         </div>
         <div class="tile-body">
           <h2>Shuffle</h2>
           <p>Un mode et une difficulté tirés au hasard à chaque nouvelle manche pour tout découvrir.</p>
+        </div>
+      </button>
+
+      <button type="button" class="game-tile" data-game="animedle" data-cat="dle" data-title="Animedle">
+        <div class="tile-banner">
+          <img src="/static/img/animedle.jpg?v=10" alt="Animedle" loading="eager" />
+          <span class="tile-pill">240 animes · 6 screens</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Animedle</h2>
+          <p>Reconnais l'anime à partir de screenshots d'épisodes et d'indices progressifs (année, studio, genres…).</p>
         </div>
       </button>
 
@@ -283,6 +295,7 @@
         <select id="mode-select" class="mode-select">
           <option value="shuffle">Shuffle (Jeu & difficulté aléatoires)</option>
           <optgroup label="Univers -dle">
+            <option value="animedle">Animedle (Screenshots Anime)</option>
             <option value="gamedle">Gamedle (Jeux vidéo)</option>
           </optgroup>
           <optgroup label="Géographie">
@@ -374,6 +387,22 @@
               <button type="button" class="fs-diff-btn" data-fs-diff="easy">Facile</button>
               <button type="button" class="fs-diff-btn" data-fs-diff="medium">Moyen</button>
               <button type="button" class="fs-diff-btn" data-fs-diff="hard">Difficile</button>
+            </div>
+          </div>
+
+          <div id="ad-lobby-options" class="mv-lobby-options hidden">
+            <div class="progression-strip">
+              <span class="step-pill active">6 screenshots</span>
+              <span class="step-sep">·</span>
+              <span class="step-pill">Indices progressifs</span>
+              <span class="step-sep">·</span>
+              <span class="step-pill">240 animes</span>
+            </div>
+            <div class="mv-diff-picker" id="ad-diff-picker">
+              <button type="button" class="ad-diff-btn active" data-ad-diff="auto">Auto (Progressif)</button>
+              <button type="button" class="ad-diff-btn" data-ad-diff="easy">Facile</button>
+              <button type="button" class="ad-diff-btn" data-ad-diff="medium">Moyen</button>
+              <button type="button" class="ad-diff-btn" data-ad-diff="hard">Difficile</button>
             </div>
           </div>
 
@@ -996,6 +1025,63 @@
           </div>
         </div>
 
+        <!-- 16. ANIMEDLE (ANIME SCREENSHOTS + CLUES) -->
+        <div id="animedle-panel" class="arena hidden">
+          <div class="panel mv-header">
+            <div class="mv-header-left">
+              <span id="ad-diff-badge" class="diff-badge">Facile</span>
+              <div id="ad-stage-pills" class="ad-stage-pills">
+                <button type="button" class="ad-pill active" data-slot="1">1</button>
+                <button type="button" class="ad-pill" data-slot="2" disabled>2</button>
+                <button type="button" class="ad-pill" data-slot="3" disabled>3</button>
+                <button type="button" class="ad-pill" data-slot="4" disabled>4</button>
+                <button type="button" class="ad-pill" data-slot="5" disabled>5</button>
+                <button type="button" class="ad-pill" data-slot="6" disabled>6</button>
+              </div>
+            </div>
+            <div id="ad-attempt-dots" class="attempt-dots"></div>
+          </div>
+
+          <div class="panel ad-stage-panel">
+            <div class="ad-stage">
+              <img id="ad-still-img" class="ad-still-img" alt="Screenshot d'anime" />
+              <span id="ad-still-counter" class="ad-still-badge mono">Screen 1 / 6</span>
+              <button id="ad-prev-btn" type="button" class="ad-nav-btn ad-prev hidden" aria-label="Screen précédent">‹</button>
+              <button id="ad-next-btn" type="button" class="ad-nav-btn ad-next hidden" aria-label="Screen suivant">›</button>
+            </div>
+          </div>
+
+          <div id="ad-reveal-card" class="panel mv-reveal-card hidden">
+            <img id="ad-reveal-cover" class="mv-reveal-poster" alt="Jaquette anime" />
+            <div class="mv-reveal-info">
+              <span class="kicker">ANIME RÉVÉLÉ</span>
+              <h3 id="ad-reveal-title"></h3>
+              <p id="ad-reveal-meta" class="muted-sm"></p>
+              <p id="ad-reveal-char" class="muted-sm"></p>
+            </div>
+          </div>
+
+          <div id="ad-clues-list" class="panel clues-panel"></div>
+
+          <div class="panel guess-bar" id="ad-controls">
+            <div class="ac-wrap">
+              <input id="ad-input" type="text" placeholder="Tape le nom de l'anime (FR, EN, Romaji ou sigle ex : SNK, JJK…)" autocomplete="off" />
+              <div id="ad-dropdown" class="ac-dropdown hidden"></div>
+            </div>
+            <button id="ad-submit" type="button" class="btn btn-primary">Valider</button>
+          </div>
+
+          <div class="secondary-actions" id="ad-extra-actions">
+            <button id="ad-skip" type="button" class="btn btn-secondary">Screen suivant (2/6)</button>
+            <button id="ad-giveup" type="button" class="btn btn-ghost-danger">Abandonner</button>
+          </div>
+
+          <div class="panel attempts-panel">
+            <div class="section-label">Tes essais</div>
+            <div id="ad-attempts-list" class="attempts-list"></div>
+          </div>
+        </div>
+
         <!-- ROUND OVER BAR -->
         <div id="round-over-bar" class="panel round-over hidden">
           <div>
@@ -1017,9 +1103,9 @@
     </div>
   </main>
 
-  <script src="/static/globe.js?v=9"></script>
-  <script src="/static/moviespot_player.js?v=9"></script>
-  <script src="/static/extra_games.js?v=9"></script>
-  <script src="/static/app.js?v=9"></script>
+  <script src="/static/globe.js?v=10"></script>
+  <script src="/static/moviespot_player.js?v=10"></script>
+  <script src="/static/extra_games.js?v=10"></script>
+  <script src="/static/app.js?v=10"></script>
 </body>
 </html>

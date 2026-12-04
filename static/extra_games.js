@@ -12,6 +12,13 @@
   let songsCatalog = [];
   let albumsCatalog = [];
   let gamedleCatalog = [];
+  let animesCatalog = [];
+
+  // --- Animedle gallery state ---
+  let animeRoundKey = "";
+  let animeUnlockedCount = 1;
+  let animeViewIdx = 0;
+  let animeLastUrl = "";
 
   // --- Songspot audio state ---
   const songAudio = new Audio();
@@ -115,12 +122,14 @@
     wireSpellspot();
     wireRicochet();
     wireGamedle();
+    wireAnimedle();
   }
 
-  function setCatalogs(songs, albums, gamedle) {
+  function setCatalogs(songs, albums, gamedle, animes) {
     songsCatalog = songs || [];
     albumsCatalog = albums || [];
     gamedleCatalog = gamedle || [];
+    animesCatalog = animes || [];
   }
 
   // =========================================================================
@@ -1427,6 +1436,161 @@
     });
   }
 
+  // =========================================================================
+  // 12. ANIMEDLE (Anime Screenshots + Progressive Clues)
+  // =========================================================================
+  function wireAnimedle() {
+    wireAcFn(
+      $("ad-input"),
+      $("ad-dropdown"),
+      () => animesCatalog.map((a) => ({
+        label: a.title,
+        sub: a.title_romaji && a.title_romaji.toLowerCase() !== a.title.toLowerCase() ? a.title_romaji : "",
+        value: a.title,
+        search: normalizeFn([a.title, a.title_romaji || "", ...(a.aliases || [])].join(" ")),
+      })),
+      (val) => submitAnimedleGuess(val),
+    );
+    $("ad-submit").onclick = () => submitAnimedleGuess($("ad-input").value);
+    $("ad-skip").onclick = () => sendWsFn({ action: "skip_animedle_clue" });
+    $("ad-giveup").onclick = () => sendWsFn({ action: "give_up" });
+
+    document.querySelectorAll("#ad-stage-pills .ad-pill").forEach((pill) => {
+      pill.onclick = () => {
+        const slot = parseInt(pill.dataset.slot, 10) || 1;
+        setAnimedleViewIndex(slot - 1);
+      };
+    });
+    $("ad-prev-btn").onclick = () => setAnimedleViewIndex(animeViewIdx - 1);
+    $("ad-next-btn").onclick = () => setAnimedleViewIndex(animeViewIdx + 1);
+
+    document.addEventListener("keydown", (e) => {
+      const st = getStateFn();
+      if (!st || st.game_type !== "animedle" || !st.animedle) return;
+      const tag = (document.activeElement?.tagName || "").toUpperCase();
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setAnimedleViewIndex(animeViewIdx - 1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setAnimedleViewIndex(animeViewIdx + 1);
+      }
+    });
+  }
+
+  function submitAnimedleGuess(val) {
+    const clean = (val || "").trim();
+    if (!clean) return;
+    $("ad-input").value = "";
+    sendWsFn({ action: "guess_animedle", title: clean });
+  }
+
+  function setAnimedleViewIndex(idx) {
+    const ad = getStateFn()?.animedle;
+    if (!ad || !ad.still_urls || !ad.still_urls.length) return;
+    const maxIdx = ad.still_urls.length - 1;
+    animeViewIdx = Math.max(0, Math.min(maxIdx, idx));
+    updateAnimedleGallery(ad);
+  }
+
+  function updateAnimedleGallery(ad) {
+    const urls = ad.still_urls || [];
+    const totalUnlocked = urls.length;
+    if (!totalUnlocked) return;
+    if (animeViewIdx >= totalUnlocked) animeViewIdx = totalUnlocked - 1;
+    if (animeViewIdx < 0) animeViewIdx = 0;
+
+    const targetUrl = urls[animeViewIdx];
+    if (targetUrl && targetUrl !== animeLastUrl) {
+      animeLastUrl = targetUrl;
+      const pre = new Image();
+      pre.onload = () => {
+        if (animeLastUrl === targetUrl) {
+          $("ad-still-img").src = targetUrl;
+        }
+      };
+      pre.src = targetUrl;
+    }
+
+    $("ad-still-counter").textContent = `Screen ${animeViewIdx + 1} / ${ad.max_attempts}`;
+    $("ad-prev-btn").classList.toggle("hidden", totalUnlocked <= 1 || animeViewIdx <= 0);
+    $("ad-next-btn").classList.toggle("hidden", totalUnlocked <= 1 || animeViewIdx >= totalUnlocked - 1);
+
+    document.querySelectorAll("#ad-stage-pills .ad-pill").forEach((pill) => {
+      const slot = parseInt(pill.dataset.slot, 10) || 1;
+      const unlocked = slot <= totalUnlocked;
+      pill.disabled = !unlocked;
+      pill.classList.toggle("unlocked", unlocked);
+      pill.classList.toggle("active", unlocked && slot === animeViewIdx + 1);
+    });
+  }
+
+  function renderAnimedle(state) {
+    const ad = state.animedle;
+    const rk = `${state.code}_${state.round_number}_${state.round_token}`;
+    if (rk !== animeRoundKey) {
+      animeRoundKey = rk;
+      animeUnlockedCount = ad.unlocked_count || 1;
+      animeViewIdx = 0;
+      animeLastUrl = "";
+    } else if ((ad.unlocked_count || 1) > animeUnlockedCount) {
+      // Automatically jump to the newly unlocked screenshot (unless jumping straight to full reveal)
+      if (!ad.reveal) {
+        animeViewIdx = (ad.unlocked_count || 1) - 1;
+      }
+      animeUnlockedCount = ad.unlocked_count || 1;
+    }
+
+    $("ad-diff-badge").textContent = ad.difficulty_label || "Facile";
+    updateAnimedleGallery(ad);
+
+    const locked = state.phase !== "playing" || ad.my_solved || ad.my_gave_up;
+    $("ad-controls").classList.toggle("hidden", locked);
+    $("ad-extra-actions").classList.toggle("hidden", locked);
+    if (!locked) {
+      if (ad.stage < ad.max_attempts) {
+        $("ad-skip").classList.remove("hidden");
+        $("ad-skip").textContent = `Screen suivant (${ad.stage + 1}/${ad.max_attempts})`;
+      } else {
+        $("ad-skip").classList.add("hidden");
+      }
+    }
+
+    const cluesWrap = $("ad-clues-list");
+    cluesWrap.innerHTML = "";
+    if (!ad.clues || !ad.clues.length) {
+      cluesWrap.innerHTML = `<div class="muted-sm">Débloque le screen 2 pour le premier indice textuel (année, genres, studio…).</div>`;
+    } else {
+      ad.clues.forEach((cl) => {
+        const div = document.createElement("div");
+        div.className = "clue-row";
+        div.innerHTML = `<div class="clue-k">${escapeHtmlFn(cl.label)}</div><div class="clue-v">${escapeHtmlFn(cl.value)}</div>`;
+        cluesWrap.appendChild(div);
+      });
+    }
+
+    renderAttemptDots("ad-attempt-dots", ad.max_attempts, ad.my_attempts, locked);
+    renderAttemptsList("ad-attempts-list", ad.my_attempts, "Observe le screenshot et propose un anime, ou passe au screen suivant.");
+
+    if (ad.reveal && ad.answer) {
+      const ans = ad.answer;
+      $("ad-reveal-card").classList.remove("hidden");
+      $("ad-reveal-cover").src = ad.cover_url || "";
+      $("ad-reveal-title").textContent = ans.title;
+      const romBit = ans.title_romaji && ans.title_romaji.toLowerCase() !== ans.title.toLowerCase()
+        ? `${ans.title_romaji} · `
+        : "";
+      const genres = (ans.genres || []).join(", ");
+      const epBit = ans.episodes ? `${ans.episodes} ép.` : "";
+      const scBit = ans.score ? `Note ${ans.score}/100` : "";
+      $("ad-reveal-meta").textContent = [romBit + (ans.year || "?"), epBit, ans.studio, genres, scBit].filter(Boolean).join(" · ");
+      $("ad-reveal-char").textContent = ans.main_character ? `Personnage principal : ${ans.main_character}` : "";
+    } else {
+      $("ad-reveal-card").classList.add("hidden");
+    }
+  }
+
   function render(state) {
     if (state.songspot) renderSongspot(state);
     if (state.coverspot) renderCoverspot(state);
@@ -1439,6 +1603,7 @@
     if (state.rankspot) renderRankspot(state);
     if (state.ricochet) renderRicochet(state);
     if (state.gamedle) renderGamedle(state);
+    if (state.animedle) renderAnimedle(state);
   }
 
   window.ExtraGames = { init, setCatalogs, render, stopAll };

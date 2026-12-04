@@ -43,6 +43,12 @@ from data.ranks import RANK_CATEGORIES, score_rank_consensus
 from data.words import SPELL_BY_ID, SPELL_WORDS, WORDSPOT_SECRETS, get_spell_audio_bytes
 from data.facts import FACTS
 from data.clues import CLUE_WORLDS
+from data.animes import (
+    ANIME_CATALOG,
+    ANIME_DIFFICULTY_LABELS,
+    ANIME_DIFFICULTY_ORDER,
+    fetch_anime_image_bytes,
+)
 from data.gamedle import GAMEDLE_CATALOG
 from games_extra import (
     EXTRA_GAME_TYPES,
@@ -164,7 +170,7 @@ ALL_PLAYABLE_GAMES: list[str] = [
     "borderspot", "flagspot", "moviespot", "affichespot",
     "songspot", "coverspot", "wordspot", "cluespot",
     "spellspot", "factspot", "colorspot", "countspot",
-    "rankspot", "ricochet", "gamedle",
+    "rankspot", "ricochet", "gamedle", "animedle",
 ]
 
 GAME_LABELS: dict[str, str] = {
@@ -184,6 +190,7 @@ GAME_LABELS: dict[str, str] = {
     "rankspot": "Rankspot",
     "ricochet": "Ricochet",
     "gamedle": "Gamedle",
+    "animedle": "Animedle",
 }
 
 
@@ -297,6 +304,15 @@ def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
         cur_diff_label = FLAG_DIFFICULTY_LABELS.get(cur_diff, "Facile")
         next_diff_key = next_flag_diff(room)
         next_diff_label = FLAG_DIFFICULTY_LABELS.get(next_diff_key, "Facile")
+    elif room.game_type == "animedle":
+        ad_mode = room.extra_meta.get("animedle_difficulty_mode", "auto")
+        cur_diff = room.extra.get("difficulty", "easy")
+        cur_diff_label = ANIME_DIFFICULTY_LABELS.get(cur_diff, "Facile")
+        if ad_mode in ANIME_DIFFICULTY_ORDER:
+            next_diff_key = ad_mode
+        else:
+            next_diff_key = ANIME_DIFFICULTY_ORDER[room.extra_meta.get("animedle_round_index", 0) % len(ANIME_DIFFICULTY_ORDER)]
+        next_diff_label = ANIME_DIFFICULTY_LABELS.get(next_diff_key, "Facile")
     else:
         cur_diff = room.difficulty
         cur_diff_label = DIFFICULTY_LABELS.get(cur_diff, "Facile")
@@ -316,6 +332,7 @@ def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
         "next_difficulty_label": next_diff_label,
         "moviespot_difficulty_mode": room.moviespot_difficulty_mode,
         "flag_difficulty_mode": room.flag_difficulty_mode,
+        "animedle_difficulty_mode": room.extra_meta.get("animedle_difficulty_mode", "auto"),
         "phase": room.phase,
         "round_number": room.round_number,
         "round_token": room.round_token,
@@ -942,6 +959,7 @@ async def health() -> dict[str, Any]:
         "clue_worlds": len(CLUE_WORLDS),
         "rank_categories": len(RANK_CATEGORIES),
         "gamedle_games": len(GAMEDLE_CATALOG.games),
+        "animes": len(ANIME_CATALOG.animes),
     }
 
 
@@ -973,6 +991,49 @@ async def catalog_albums() -> list[dict]:
 @app.get("/api/catalog/gamedle")
 async def catalog_gamedle() -> list[dict]:
     return GAMEDLE_CATALOG.serialize_autocomplete()
+
+
+@app.get("/api/catalog/animes")
+async def catalog_animes() -> list[dict]:
+    return ANIME_CATALOG.serialize_autocomplete()
+
+
+@app.get("/api/anime_still/{room_code}/{round_token}/{viewer_id}/{slot}")
+async def get_anime_still(room_code: str, round_token: str, viewer_id: str, slot: int) -> Response:
+    room = ROOMS.get(room_code.upper())
+    if not room or room.round_token != round_token or room.game_type != "animedle":
+        raise HTTPException(status_code=404, detail="Screenshot introuvable")
+    stills = room.extra.get("stills") or []
+    if not stills:
+        raise HTTPException(status_code=404, detail="Aucun screenshot")
+    if viewer_id == "reveal":
+        can_reveal = room.phase == "round_over" or any(p.solved or p.gave_up for p in room.players.values())
+        max_slot = len(stills) if can_reveal else 1
+    else:
+        player = room.players.get(viewer_id)
+        if not player:
+            raise HTTPException(status_code=404, detail="Joueur introuvable")
+        reveal = room.phase == "round_over" or player.solved or player.gave_up
+        max_slot = len(stills) if reveal else max(1, min(player.clue_stage, len(stills)))
+    safe_slot = max(1, min(slot, max_slot))
+    url = stills[safe_slot - 1]
+    data = await asyncio.to_thread(fetch_anime_image_bytes, url)
+    return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=300"})
+
+
+@app.get("/api/anime_cover/{room_code}/{round_token}")
+async def get_anime_cover(room_code: str, round_token: str) -> Response:
+    room = ROOMS.get(room_code.upper())
+    if not room or room.round_token != round_token or room.game_type != "animedle":
+        raise HTTPException(status_code=404, detail="Visuel introuvable")
+    can_reveal = room.phase == "round_over" or any(p.solved or p.gave_up for p in room.players.values())
+    if not can_reveal:
+        raise HTTPException(status_code=403, detail="Anime non révélé")
+    anime = ANIME_CATALOG.by_id.get(room.extra.get("anime_id"))
+    if not anime:
+        raise HTTPException(status_code=404, detail="Anime introuvable")
+    data = await asyncio.to_thread(fetch_anime_image_bytes, anime.cover_url)
+    return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=300"})
 
 
 @app.get("/api/song/{room_code}/{round_token}")
@@ -1117,6 +1178,14 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                 mode = str(msg.get("difficulty", "auto")).strip().lower()
                 if mode == "auto" or mode in FLAG_DIFFICULTY_ORDER:
                     current_room.flag_difficulty_mode = mode
+                    await broadcast_room(current_room)
+
+            elif action == "set_animedle_difficulty" and current_room:
+                if player_id != current_room.host_id:
+                    continue
+                mode = str(msg.get("difficulty", "auto")).strip().lower()
+                if mode == "auto" or mode in ANIME_DIFFICULTY_ORDER:
+                    current_room.extra_meta["animedle_difficulty_mode"] = mode
                     await broadcast_room(current_room)
 
             elif action == "start_round" and current_room:

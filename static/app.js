@@ -82,19 +82,20 @@ async function init() {
     getRoomState: () => roomState,
   });
 
-  const [cRes, mRes, fRes, sRes, aRes, gdRes, gRes] = await Promise.all([
+  const [cRes, mRes, fRes, sRes, aRes, gdRes, anRes, gRes] = await Promise.all([
     fetch("/api/catalog/countries").then((r) => r.json()).catch(() => []),
     fetch("/api/catalog/movies").then((r) => r.json()).catch(() => []),
     fetch("/api/catalog/flags").then((r) => r.json()).catch(() => []),
     fetch("/api/catalog/songs").then((r) => r.json()).catch(() => []),
     fetch("/api/catalog/albums").then((r) => r.json()).catch(() => []),
     fetch("/api/catalog/gamedle").then((r) => r.json()).catch(() => []),
+    fetch("/api/catalog/animes").then((r) => r.json()).catch(() => []),
     fetch("/static/world.geojson").then((r) => r.json()).catch(() => null),
   ]);
   countriesCatalog = cRes;
   moviesCatalog = mRes;
   flagsCatalog = fRes;
-  window.ExtraGames?.setCatalogs(sRes, aRes, gdRes);
+  window.ExtraGames?.setCatalogs(sRes, aRes, gdRes, anRes);
   if (gRes) globe.loadGeoJson(gRes);
 
   if (match && $("player-name").value.trim()) {
@@ -221,6 +222,10 @@ function wireEvents() {
 
   document.querySelectorAll(".fs-diff-btn").forEach((btn) => {
     btn.onclick = () => sendWs({ action: "set_flag_difficulty", difficulty: btn.dataset.fsDiff });
+  });
+
+  document.querySelectorAll(".ad-diff-btn").forEach((btn) => {
+    btn.onclick = () => sendWs({ action: "set_animedle_difficulty", difficulty: btn.dataset.adDiff });
   });
 
   $("btn-start-game").onclick = () => sendWs({ action: "start_round" });
@@ -505,7 +510,7 @@ function renderRoom(state) {
     "borderspot", "moviespot", "affichespot", "flagspot",
     "songspot", "coverspot", "colorspot", "wordspot", "factspot",
     "cluespot", "countspot", "spellspot", "rankspot", "ricochet",
-    "gamedle",
+    "gamedle", "animedle",
   ];
   const isLobby = state.phase === "lobby";
   $("lobby-panel").classList.toggle("hidden", !isLobby);
@@ -525,7 +530,7 @@ function renderRoom(state) {
     const modeInfo = {
       shuffle: {
         title: "Mode Shuffle",
-        desc: "À chaque manche, un jeu parmi les 15 et une difficulté sont tirés au hasard (sans répétition avant d'avoir fait le tour).",
+        desc: "À chaque manche, un jeu parmi les 16 et une difficulté sont tirés au hasard (sans répétition avant d'avoir fait le tour).",
       },
       borderspot: {
         title: "Borderspot",
@@ -587,6 +592,10 @@ function renderRoom(state) {
         title: "Gamedle",
         desc: "Devine le jeu vidéo secret grâce aux colonnes comparatives (Année, Genres, Studio, Plateformes, Mode, Note) et aux flèches ▲ / ▼.",
       },
+      animedle: {
+        title: "Animedle",
+        desc: "Reconnais l'anime secret en 6 screenshots d'épisodes max avec des indices progressifs (année, genres, studio, personnage…).",
+      },
     }[state.game_type] || { title: "GSBspot", desc: "" };
 
     $("lobby-title").textContent = modeInfo.title;
@@ -594,6 +603,7 @@ function renderRoom(state) {
     $("progression-preview").classList.toggle("hidden", state.game_type !== "borderspot");
     $("mv-lobby-options").classList.toggle("hidden", state.game_type !== "moviespot");
     $("fs-lobby-options").classList.toggle("hidden", state.game_type !== "flagspot");
+    $("ad-lobby-options").classList.toggle("hidden", state.game_type !== "animedle");
 
     document.querySelectorAll(".diff-pick-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.mvDiff === (state.moviespot_difficulty_mode || "auto"));
@@ -601,6 +611,10 @@ function renderRoom(state) {
     });
     document.querySelectorAll(".fs-diff-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.fsDiff === (state.flag_difficulty_mode || "auto"));
+      btn.disabled = !isHost;
+    });
+    document.querySelectorAll(".ad-diff-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.adDiff === (state.animedle_difficulty_mode || "auto"));
       btn.disabled = !isHost;
     });
 
@@ -879,7 +893,10 @@ function renderRoundOver(state) {
   }
   bar.classList.remove("hidden");
   const solvers = state.players.filter((p) => p.solved).sort((a, b) => b.round_score - a.round_score);
-  const hasDiffCycle = !state.shuffle_mode && (state.game_type === "borderspot" || state.game_type === "moviespot" || state.game_type === "flagspot");
+  const hasDiffCycle = !state.shuffle_mode && (
+    state.game_type === "borderspot" || state.game_type === "moviespot" ||
+    state.game_type === "flagspot" || state.game_type === "animedle"
+  );
 
   if (solvers.length) {
     const w = solvers[0];
@@ -936,6 +953,8 @@ function renderLeaderboard(state) {
           status = `Trouvé · ${ex.word_rows || 1}/6`;
         } else if (state.game_type === "cluespot" || state.game_type === "gamedle") {
           status = `Trouvé · ${p.attempts_count} essai${p.attempts_count > 1 ? "s" : ""}`;
+        } else if (state.game_type === "animedle") {
+          status = `Trouvé · screen ${p.clue_stage || 1}/6`;
         } else {
           status = `Trouvé · ${sec}`;
         }
@@ -968,6 +987,8 @@ function renderLeaderboard(state) {
         status = `Essai ${p.attempts_count + 1}/3`;
       } else if (state.game_type === "gamedle") {
         status = `${p.attempts_count} essai${p.attempts_count > 1 ? "s" : ""}`;
+      } else if (state.game_type === "animedle") {
+        status = `Screen ${p.clue_stage || 1}/6 · ${p.attempts_count} err.`;
       } else {
         status = `Essai ${p.attempts_count + 1}/6`;
       }

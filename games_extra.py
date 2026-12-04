@@ -7,6 +7,13 @@ from __future__ import annotations
 import time
 from typing import Any
 
+from data.animes import (
+    ANIME_CATALOG,
+    ANIME_DIFFICULTY_LABELS,
+    ANIME_DIFFICULTY_ORDER,
+    ANIMEDLE_MAX_STAGES,
+    ANIMEDLE_STAGE_SCORES,
+)
 from data.borders import normalize_text
 from data.clues import CLUE_BY_ID, evaluate_clue_guess, pick_clue_world
 from data.colors import evaluate_color_match, hex_to_rgb, pick_random_color, rgb_to_hex
@@ -42,6 +49,7 @@ EXTRA_GAME_TYPES = {
     "rankspot",
     "ricochet",
     "gamedle",
+    "animedle",
 }
 
 
@@ -187,6 +195,29 @@ def init_extra_round(room: Any, random_difficulty: bool = False) -> None:
         if len(used) >= max(1, len(GAMEDLE_CATALOG.games) - 5):
             used.clear()
         room.extra = {"game_id": target.id}
+
+    elif gt == "animedle":
+        import random as _rnd
+        mode = room.extra_meta.get("animedle_difficulty_mode", "auto")
+        if random_difficulty:
+            diff = _rnd.choice(ANIME_DIFFICULTY_ORDER)
+        elif mode in ANIME_DIFFICULTY_ORDER:
+            diff = mode
+        else:
+            r_idx = room.extra_meta.get("animedle_round_index", 0)
+            diff = ANIME_DIFFICULTY_ORDER[r_idx % len(ANIME_DIFFICULTY_ORDER)]
+            room.extra_meta["animedle_round_index"] = r_idx + 1
+        used = room.used_extra.setdefault("animedle", set())
+        anime = ANIME_CATALOG.pick_random(difficulty=diff, exclude_ids=used)
+        used.add(anime.id)
+        if len(used) >= max(1, len(ANIME_CATALOG.animes) - 8):
+            used.clear()
+        room.extra = {
+            "anime_id": anime.id,
+            "stills": ANIME_CATALOG.pick_round_stills(anime, ANIMEDLE_MAX_STAGES),
+            "difficulty": diff,
+            "difficulty_label": ANIME_DIFFICULTY_LABELS.get(diff, "Facile"),
+        }
 
 
 def serialize_extra_for_player(room: Any, viewer: Any, payload: dict[str, Any]) -> None:
@@ -473,6 +504,35 @@ def serialize_extra_for_player(room: Any, viewer: Any, payload: dict[str, Any]) 
         if reveal:
             data["answer"] = target.as_dict()
         payload["gamedle"] = data
+
+    elif gt == "animedle":
+        anime = ANIME_CATALOG.by_id.get(room.extra.get("anime_id"))
+        if not anime:
+            return
+        cur_stage = min(max(viewer.clue_stage if viewer else 1, 1), ANIMEDLE_MAX_STAGES)
+        unlocked = ANIMEDLE_MAX_STAGES if reveal else cur_stage
+        vid = "reveal" if (reveal and viewer is None) else (viewer.player_id if viewer else "reveal")
+        still_urls = [
+            f"/api/anime_still/{room.code}/{room.round_token}/{vid}/{i}"
+            for i in range(1, unlocked + 1)
+        ]
+        data = {
+            "max_attempts": ANIMEDLE_MAX_STAGES,
+            "stage": cur_stage,
+            "unlocked_count": unlocked,
+            "still_urls": still_urls,
+            "clues": ANIME_CATALOG.clues_for_stage(anime, unlocked),
+            "difficulty": room.extra.get("difficulty", "easy"),
+            "difficulty_label": room.extra.get("difficulty_label", "Facile"),
+            "my_attempts": viewer.attempts if viewer else [],
+            "my_solved": viewer.solved if viewer else False,
+            "my_gave_up": viewer.gave_up if viewer else False,
+            "reveal": reveal,
+        }
+        if reveal:
+            data["cover_url"] = f"/api/anime_cover/{room.code}/{room.round_token}"
+            data["answer"] = anime.as_reveal_dict()
+        payload["animedle"] = data
 
 
 async def handle_extra_action(
@@ -982,6 +1042,66 @@ async def handle_extra_action(
         elif len(rows) == 7:
             await send_toast(player, "info", "Indice 2 débloqué : description du jeu !")
         await broadcast_room(room)
+        return True
+
+    # --- ANIMEDLE ---
+    if gt == "animedle" and action in ("guess_animedle", "skip_animedle_clue"):
+        anime = ANIME_CATALOG.by_id.get(room.extra.get("anime_id"))
+        if not anime:
+            return True
+        cur_st = min(max(player.clue_stage, 1), ANIMEDLE_MAX_STAGES)
+
+        if action == "skip_animedle_clue":
+            if cur_st >= ANIMEDLE_MAX_STAGES:
+                player.gave_up = True
+                await send_toast(player, "warn", f"Dernier screen atteint — c'était {anime.title}")
+                if check_all_players_done(room):
+                    await conclude_round(room)
+                else:
+                    await broadcast_room(room)
+                return True
+            player.attempts.append({"guess": f"Screen suivant ({cur_st + 1}/{ANIMEDLE_MAX_STAGES})", "correct": False, "stage": cur_st})
+            player.clue_stage = cur_st + 1
+            await send_toast(player, "info", f"Screenshot {cur_st + 1}/{ANIMEDLE_MAX_STAGES} + nouvel indice débloqué")
+            await broadcast_room(room)
+            return True
+
+        raw_guess = str(msg.get("title", "")).strip()
+        if not raw_guess:
+            return True
+        if ANIME_CATALOG.matches(anime, raw_guess):
+            elapsed_ms = int((time.time() - room.round_started_at) * 1000)
+            player.attempts.append({"guess": anime.title, "correct": True, "stage": cur_st})
+            player.solved = True
+            player.solve_time_ms = elapsed_ms
+            is_first = room.first_solver_id is None
+            if is_first:
+                room.first_solver_id = player.player_id
+            base = ANIMEDLE_STAGE_SCORES.get(cur_st, 300)
+            score = base + (200 if is_first and len(room.players) > 1 else 0)
+            player.round_score = score
+            player.total_score += score
+            await broadcast_event(room, "success", f"{player.name} a trouvé au screen {cur_st}/{ANIMEDLE_MAX_STAGES} (+{score} pts)")
+            if check_all_players_done(room):
+                await conclude_round(room)
+            else:
+                if is_first:
+                    await schedule_finish_countdown(room, 15)
+                await broadcast_room(room)
+            return True
+
+        player.attempts.append({"guess": raw_guess, "correct": False, "stage": cur_st})
+        if len(player.attempts) >= ANIMEDLE_MAX_STAGES or cur_st >= ANIMEDLE_MAX_STAGES:
+            player.gave_up = True
+            await send_toast(player, "error", f"Plus d'essais — c'était {anime.title}")
+            if check_all_players_done(room):
+                await conclude_round(room)
+            else:
+                await broadcast_room(room)
+        else:
+            player.clue_stage = cur_st + 1
+            await send_toast(player, "error", f"Non : « {raw_guess} » — screen {cur_st + 1}/{ANIMEDLE_MAX_STAGES} débloqué")
+            await broadcast_room(room)
         return True
 
     return False

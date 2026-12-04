@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 
+from data.animes import ANIME_CATALOG
 from data.borders import BORDER_GRAPH
 from data.clues import CLUE_BY_ID
 from data.flags import FLAG_CATALOG
@@ -33,12 +34,14 @@ def test_health_and_large_catalogs():
     assert h["clue_worlds"] >= 20
     assert h["rank_categories"] >= 18
     assert h["gamedle_games"] >= 110
+    assert h["animes"] >= 200
     assert len(client.get("/api/catalog/countries").json()) >= 150
     assert len(client.get("/api/catalog/movies").json()) >= 500
     assert len(client.get("/api/catalog/flags").json()) >= 190
     assert len(client.get("/api/catalog/songs").json()) >= 200
     assert len(client.get("/api/catalog/albums").json()) >= 150
     assert len(client.get("/api/catalog/gamedle").json()) >= 110
+    assert len(client.get("/api/catalog/animes").json()) >= 200
 
 
 def test_authentic_borderspot_rules_and_western_sahara():
@@ -485,7 +488,7 @@ def test_shuffle_mode_picks_random_games_and_difficulties():
         assert st["phase"] == "lobby"
 
         seen_games = []
-        for _ in range(15):
+        for _ in range(16):
             ws1.send_json({"action": "start_round"})
             st = recv_state(ws1)
             assert st["shuffle_mode"] is True
@@ -497,7 +500,7 @@ def test_shuffle_mode_picks_random_games_and_difficulties():
             st = recv_state(ws1)
             assert st["phase"] == "round_over"
 
-        assert len(set(seen_games)) == 15
+        assert len(set(seen_games)) == 16
 
 
 def test_gamedle_columns_arrows_hints_and_multiplayer():
@@ -588,3 +591,88 @@ def test_gamedle_columns_arrows_hints_and_multiplayer():
         st2 = recv_state(ws2)
         assert st1["phase"] == "round_over"
         assert st2["gamedle"]["reveal"] is True
+
+
+def test_animedle_screenshots_clues_anti_cheat_and_multiplayer():
+    client = TestClient(app)
+    with client.websocket_connect("/ws") as ws1, client.websocket_connect("/ws") as ws2:
+        ws1.send_json({"action": "create_room", "name": "Aramis", "color": "#3b82f6", "game_type": "animedle"})
+        st1 = recv_state(ws1)
+        code = st1["code"]
+        assert st1["game_type"] == "animedle"
+
+        ws2.send_json({"action": "join_room", "code": code, "name": "Pote", "color": "#10b981"})
+        _ = recv_state(ws1)
+        _ = recv_state(ws2)
+
+        # Round 1: starts at easy, 1 unlocked screenshot, 0 text clues
+        ws1.send_json({"action": "start_round"})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert st1["phase"] == "playing"
+        assert st1["difficulty"] == "easy"
+        ad1 = st1["animedle"]
+        assert ad1["stage"] == 1
+        assert ad1["unlocked_count"] == 1
+        assert len(ad1["still_urls"]) == 1
+        assert ad1["clues"] == []
+        assert "answer" not in ad1
+
+        # Screenshot proxy returns valid JPEG and cover is 403 before reveal
+        still_r = client.get(ad1["still_urls"][0])
+        assert still_r.status_code == 200
+        assert still_r.headers["content-type"].startswith("image/jpeg")
+        assert len(still_r.content) > 1000
+        cover_blocked = client.get(f"/api/anime_cover/{code}/{st1['round_token']}")
+        assert cover_blocked.status_code == 403
+
+        # Skip to screen 2 -> unlocks Year clue, then wrong guess -> screen 3 -> Genres clue
+        ws1.send_json({"action": "skip_animedle_clue"})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert st1["animedle"]["stage"] == 2
+        assert len(st1["animedle"]["still_urls"]) == 2
+        assert len(st1["animedle"]["clues"]) == 1
+
+        ws1.send_json({"action": "guess_animedle", "title": "Anime Inexistant XYZ"})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert st1["animedle"]["stage"] == 3
+        assert len(st1["animedle"]["still_urls"]) == 3
+        assert len(st1["animedle"]["clues"]) >= 2
+
+        # Solve using romaji title -> reveals all 6 screens + cover + score (800 + 200 first bonus)
+        anime = ANIME_CATALOG.by_id[ROOMS[code].extra["anime_id"]]
+        ws1.send_json({"action": "guess_animedle", "title": anime.title_romaji})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert st1["animedle"]["my_solved"] is True
+        assert st1["animedle"]["reveal"] is True
+        assert len(st1["animedle"]["still_urls"]) == 6
+        assert st1["animedle"]["answer"]["id"] == anime.id
+        p1 = next(p for p in st1["players"] if p["name"] == "Aramis")
+        assert p1["round_score"] == 1000
+
+        # Cover is now allowed after solve
+        cover_ok = client.get(st1["animedle"]["cover_url"])
+        assert cover_ok.status_code == 200
+        assert cover_ok.headers["content-type"].startswith("image/jpeg")
+
+        # Player 2 gives up -> round_over
+        ws2.send_json({"action": "give_up"})
+        st1 = recv_state(ws1)
+        st2 = recv_state(ws2)
+        assert st1["phase"] == "round_over"
+        assert st2["animedle"]["reveal"] is True
+
+        # Round 2 progresses automatically to medium; host can also pick fixed hard
+        ws1.send_json({"action": "start_round"})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert st1["difficulty"] == "medium"
+
+        ws1.send_json({"action": "set_animedle_difficulty", "difficulty": "hard"})
+        st1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert st1["animedle_difficulty_mode"] == "hard"
+        assert st1["next_difficulty"] == "hard"
