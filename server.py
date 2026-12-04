@@ -38,6 +38,17 @@ from data.movies import (
     TRAILER_DIFFICULTY_LABELS,
     TRAILER_DIFFICULTY_ORDER,
 )
+from data.music import MUSIC_CATALOG
+from data.ranks import RANK_CATEGORIES, score_rank_consensus
+from data.words import SPELL_BY_ID, SPELL_WORDS, WORDSPOT_SECRETS, get_spell_audio_bytes
+from data.facts import FACTS
+from data.clues import CLUE_WORLDS
+from games_extra import (
+    EXTRA_GAME_TYPES,
+    handle_extra_action,
+    init_extra_round,
+    serialize_extra_for_player,
+)
 
 ROOT = pathlib.Path(__file__).resolve().parent
 STATIC_DIR = ROOT / "static"
@@ -77,6 +88,7 @@ class PlayerState:
     clue_stage: int = 1
     flag_peeks: list[dict[str, Any]] = field(default_factory=list)
     flag_revealed_pct: float = 0.0
+    extra: dict[str, Any] = field(default_factory=dict)
     # Common per-round state
     solved: bool = False
     gave_up: bool = False
@@ -91,6 +103,7 @@ class PlayerState:
         self.clue_stage = 1
         self.flag_peeks = []
         self.flag_revealed_pct = 0.0
+        self.extra = {}
         self.solved = False
         self.gave_up = False
         self.solve_time_ms = None
@@ -132,6 +145,10 @@ class Room:
     flag_difficulty_mode: str = "auto"  # "auto" | "easy" | "medium" | "hard"
     flag_difficulty: str = "easy"
     used_flag_codes: set[str] = field(default_factory=set)
+    # Generic state for the 10 additional Allspot game modes
+    extra: dict[str, Any] = field(default_factory=dict)
+    extra_meta: dict[str, Any] = field(default_factory=dict)
+    used_extra: dict[str, set] = field(default_factory=dict)
     # Background grace timer task
     timer_task: asyncio.Task | None = None
     last_activity: float = field(default_factory=time.time)
@@ -142,12 +159,12 @@ ROOMS: dict[str, Room] = {}
 
 def normalize_game_type(raw: str | None) -> str:
     val = str(raw or "").strip().lower()
-    if val == "affichespot":
-        return "affichespot"
-    if val == "moviespot":
-        return "moviespot"
+    if val in ("affichespot", "moviespot", "borderspot"):
+        return val
     if val in ("flagspot", "flagments"):
         return "flagspot"
+    if val in EXTRA_GAME_TYPES:
+        return val
     return "borderspot"
 
 
@@ -215,6 +232,17 @@ def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
             "clue_stage": p.clue_stage,
             "peeks_count": len(p.flag_peeks),
             "revealed_pct": p.flag_revealed_pct,
+            "extra_summary": {
+                "color_accuracy": p.extra.get("color_accuracy"),
+                "count_diff": p.extra.get("count_diff") if room.phase == "round_over" else None,
+                "word_rows": len(p.extra.get("word_rows", [])),
+                "fact_done": len(p.extra.get("fact_answers", [])),
+                "fact_ok": sum(1 for a in p.extra.get("fact_answers", []) if a.get("correct")),
+                "clue_best": max((g["warmth"] for g in p.extra.get("clue_guesses", [])), default=0.0),
+                "rank_placed": sum(1 for s in (p.extra.get("rank_slots") or []) if s is not None),
+                "ricochet_shots": p.extra.get("ricochet_shots", 0),
+                "ricochet_blocks_left": p.extra.get("ricochet_blocks_left"),
+            },
         })
 
     if room.game_type == "moviespot":
@@ -381,6 +409,7 @@ def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
                 }
             payload["flagspot"] = fs_data
 
+    serialize_extra_for_player(room, viewer, payload)
     return payload
 
 
@@ -435,6 +464,13 @@ async def schedule_finish_countdown(room: Room, seconds: int) -> None:
 async def conclude_round(room: Room) -> None:
     cancel_room_timer(room)
     room.phase = "round_over"
+    if room.game_type == "rankspot" and all(p.round_score == 0 for p in room.players.values()):
+        rankings = {pid: p.extra.get("rank_slots", []) for pid, p in room.players.items()}
+        scores = score_rank_consensus(rankings)
+        for pid, sc in scores.items():
+            if pid in room.players:
+                room.players[pid].round_score = sc
+                room.players[pid].total_score += sc
     solvers = [p for p in room.players.values() if p.solved]
     if solvers:
         winner = max(solvers, key=lambda x: (x.round_score, -(x.solve_time_ms or 999_999)))
@@ -506,6 +542,9 @@ async def start_new_round(room: Room, replace_broken: bool = False) -> None:
         room.used_flag_codes.add(flag.code)
         if len(room.used_flag_codes) >= len(FLAG_CATALOG.flags):
             room.used_flag_codes.clear()
+
+    elif room.game_type in EXTRA_GAME_TYPES:
+        init_extra_round(room)
 
     else:
         movie = MOVIE_CATALOG.pick_random(exclude_ids=room.used_movie_ids)
@@ -831,6 +870,12 @@ async def health() -> dict[str, Any]:
         "movies": len(MOVIE_CATALOG.movies),
         "trailers": len(MOVIE_CATALOG.trailer_movies),
         "flags": len(FLAG_CATALOG.flags),
+        "tracks": len(MUSIC_CATALOG.tracks),
+        "facts": len(FACTS),
+        "wordspot_words": len(WORDSPOT_SECRETS),
+        "spell_words": len(SPELL_WORDS),
+        "clue_worlds": len(CLUE_WORLDS),
+        "rank_categories": len(RANK_CATEGORIES),
     }
 
 
@@ -847,6 +892,59 @@ async def catalog_movies() -> list[dict]:
 @app.get("/api/catalog/flags")
 async def catalog_flags() -> list[dict]:
     return FLAG_CATALOG.serialize_autocomplete()
+
+
+@app.get("/api/catalog/songs")
+async def catalog_songs() -> list[dict]:
+    return MUSIC_CATALOG.serialize_songs_autocomplete()
+
+
+@app.get("/api/catalog/albums")
+async def catalog_albums() -> list[dict]:
+    return MUSIC_CATALOG.serialize_albums_autocomplete()
+
+
+@app.get("/api/song/{room_code}/{round_token}")
+async def get_song_audio(room_code: str, round_token: str) -> Response:
+    room = ROOMS.get(room_code.upper())
+    if not room or room.round_token != round_token or room.game_type != "songspot":
+        raise HTTPException(status_code=404, detail="Audio introuvable")
+    track = MUSIC_CATALOG.by_id.get(room.extra.get("track_id"))
+    if not track:
+        raise HTTPException(status_code=404, detail="Morceau introuvable")
+    data = await MUSIC_CATALOG.get_audio_bytes(track)
+    if not data:
+        raise HTTPException(status_code=502, detail="Extrait audio indisponible")
+    return Response(content=data, media_type="audio/mp4", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/cover/{room_code}/{round_token}/{stage}")
+async def get_cover_image(room_code: str, round_token: str, stage: int) -> Response:
+    room = ROOMS.get(room_code.upper())
+    if not room or room.round_token != round_token or room.game_type not in ("coverspot", "songspot"):
+        raise HTTPException(status_code=404, detail="Pochette introuvable")
+    track = MUSIC_CATALOG.by_id.get(room.extra.get("track_id"))
+    if not track:
+        raise HTTPException(status_code=404, detail="Album introuvable")
+    safe_stage = max(0, min(stage, 6))
+    if safe_stage == 0 and room.phase == "playing" and not any(p.solved or p.gave_up for p in room.players.values()):
+        safe_stage = 1
+    data = await MUSIC_CATALOG.get_cover_bytes(track, safe_stage)
+    return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/spell_audio/{room_code}/{round_token}")
+async def get_spell_audio(room_code: str, round_token: str) -> Response:
+    room = ROOMS.get(room_code.upper())
+    if not room or room.round_token != round_token or room.game_type != "spellspot":
+        raise HTTPException(status_code=404, detail="Audio introuvable")
+    sw = SPELL_BY_ID.get(room.extra.get("spell_id"))
+    if not sw:
+        raise HTTPException(status_code=404, detail="Mot introuvable")
+    data = await get_spell_audio_bytes(sw)
+    if not data:
+        raise HTTPException(status_code=502, detail="Synthèse vocale indisponible")
+    return Response(content=data, media_type="audio/mpeg", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/flag/{room_code}/{round_token}/{viewer_id}/{rev}")
@@ -1008,7 +1106,24 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                 current_room.border_round_index = 0
                 current_room.moviespot_round_index = 0
                 current_room.flag_round_index = 0
+                current_room.extra_meta.clear()
                 await broadcast_room(current_room)
+
+            elif current_room and current_room.game_type in EXTRA_GAME_TYPES:
+                player = current_room.players.get(player_id)
+                if player:
+                    await handle_extra_action(
+                        action=str(action or ""),
+                        msg=msg,
+                        room=current_room,
+                        player=player,
+                        send_toast=send_toast,
+                        broadcast_event=broadcast_event,
+                        broadcast_room=broadcast_room,
+                        check_all_players_done=check_all_players_done,
+                        conclude_round=conclude_round,
+                        schedule_finish_countdown=schedule_finish_countdown,
+                    )
 
     except WebSocketDisconnect:
         pass

@@ -74,16 +74,26 @@ async function init() {
   });
 
   wireEvents();
+  window.ExtraGames?.init({
+    sendWs,
+    escapeHtml,
+    normalize,
+    wireAutocomplete,
+    getRoomState: () => roomState,
+  });
 
-  const [cRes, mRes, fRes, gRes] = await Promise.all([
+  const [cRes, mRes, fRes, sRes, aRes, gRes] = await Promise.all([
     fetch("/api/catalog/countries").then((r) => r.json()).catch(() => []),
     fetch("/api/catalog/movies").then((r) => r.json()).catch(() => []),
     fetch("/api/catalog/flags").then((r) => r.json()).catch(() => []),
+    fetch("/api/catalog/songs").then((r) => r.json()).catch(() => []),
+    fetch("/api/catalog/albums").then((r) => r.json()).catch(() => []),
     fetch("/static/world.geojson").then((r) => r.json()).catch(() => null),
   ]);
   countriesCatalog = cRes;
   moviesCatalog = mRes;
   flagsCatalog = fRes;
+  window.ExtraGames?.setCatalogs(sRes, aRes);
   if (gRes) globe.loadGeoJson(gRes);
 
   if (match && $("player-name").value.trim()) {
@@ -130,10 +140,22 @@ function movieAutocompleteItems() {
 }
 
 function wireEvents() {
+  document.querySelectorAll(".cat-tab").forEach((tab) => {
+    tab.onclick = () => {
+      const cat = tab.dataset.cat;
+      document.querySelectorAll(".cat-tab").forEach((t) => t.classList.toggle("active", t === tab));
+      document.querySelectorAll(".game-tile").forEach((tile) => {
+        tile.classList.toggle("hidden", cat !== "all" && tile.dataset.cat !== cat);
+      });
+    };
+  });
+
   document.querySelectorAll(".game-tile").forEach((tile) => {
     tile.onclick = () => {
       selectedGame = tile.dataset.game;
       document.querySelectorAll(".game-tile").forEach((t) => t.classList.toggle("selected", t === tile));
+      const label = tile.dataset.title || selectedGame;
+      $("btn-create-room").textContent = `Créer une room · ${label}`;
     };
   });
 
@@ -166,6 +188,7 @@ function wireEvents() {
 
   $("btn-leave").onclick = () => {
     mvPlayer?.stopAndHide();
+    window.ExtraGames?.stopAll();
     if (ws) ws.close();
     ws = null;
     roomState = null;
@@ -185,12 +208,11 @@ function wireEvents() {
   $("btn-copy-invite").onclick = copyInvite;
   $("btn-copy-link-lobby").onclick = copyInvite;
 
-  document.querySelectorAll(".mode-btn").forEach((btn) => {
-    btn.onclick = () => {
-      mvPlayer?.stopAndHide();
-      sendWs({ action: "switch_game", game_type: btn.dataset.switch });
-    };
-  });
+  $("mode-select").onchange = () => {
+    mvPlayer?.stopAndHide();
+    window.ExtraGames?.stopAll();
+    sendWs({ action: "switch_game", game_type: $("mode-select").value });
+  };
 
   document.querySelectorAll(".diff-pick-btn").forEach((btn) => {
     btn.onclick = () => sendWs({ action: "set_moviespot_difficulty", difficulty: btn.dataset.mvDiff });
@@ -420,6 +442,7 @@ function connectAndSend(firstPayload) {
   ws.onclose = () => {
     clearInterval(timerInterval);
     mvPlayer?.stopAndHide();
+    window.ExtraGames?.stopAll();
   };
 }
 
@@ -441,10 +464,8 @@ function renderRoom(state) {
   $("round-badge").textContent = state.round_number > 0 ? `Manche ${state.round_number}` : "Salon";
   $("btn-reset-scores").classList.toggle("hidden", !isHost);
 
-  document.querySelectorAll(".mode-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.switch === state.game_type);
-    btn.disabled = !isHost || state.phase === "playing";
-  });
+  $("mode-select").value = state.game_type;
+  $("mode-select").disabled = !isHost || state.phase === "playing";
 
   if (state.countdown_remaining_sec !== null && state.phase === "playing") {
     $("countdown-banner").classList.remove("hidden");
@@ -474,15 +495,23 @@ function renderRoom(state) {
     $("timer-badge").classList.add("hidden");
   }
 
+  const ALL_ARENAS = [
+    "borderspot", "moviespot", "affichespot", "flagspot",
+    "songspot", "coverspot", "colorspot", "wordspot", "factspot",
+    "cluespot", "countspot", "spellspot", "rankspot", "ricochet",
+  ];
   const isLobby = state.phase === "lobby";
   $("lobby-panel").classList.toggle("hidden", !isLobby);
-  $("borderspot-panel").classList.toggle("hidden", isLobby || state.game_type !== "borderspot");
-  $("moviespot-panel").classList.toggle("hidden", isLobby || state.game_type !== "moviespot");
-  $("affichespot-panel").classList.toggle("hidden", isLobby || state.game_type !== "affichespot");
-  $("flagspot-panel").classList.toggle("hidden", isLobby || state.game_type !== "flagspot");
+  ALL_ARENAS.forEach((gt) => {
+    const el = $(`${gt}-panel`);
+    if (el) el.classList.toggle("hidden", isLobby || state.game_type !== gt);
+  });
 
   if (isLobby || state.game_type !== "moviespot") {
     mvPlayer?.stopAndHide();
+  }
+  if (isLobby) {
+    window.ExtraGames?.stopAll();
   }
 
   if (isLobby) {
@@ -493,15 +522,55 @@ function renderRoom(state) {
       },
       moviespot: {
         title: "Moviespot",
-        desc: "Regarde un extrait de bande-annonce (1s, 3s, 6s puis 10s) et trouve le film avant les autres. Choisis une difficulté ou laisse le mode progressif.",
+        desc: "Regarde un extrait de bande-annonce (1s, 3s, 6s puis 10s) et trouve le film avant les autres.",
       },
       affichespot: {
         title: "Affichespot",
-        desc: "Identifie le film à partir de son affiche floutée et des indices progressifs. Le premier qui trouve avec le moins d'essais gagne.",
+        desc: "Identifie le film à partir de son affiche floutée et des indices progressifs.",
       },
       flagspot: {
         title: "Flagspot",
-        desc: "Gratte le moins possible de la carte pour identifier le drapeau caché en 5 essais max. Chaque clic révèle un cercle un peu plus grand.",
+        desc: "Gratte le moins possible de la carte pour identifier le drapeau caché en 5 essais max.",
+      },
+      songspot: {
+        title: "Songspot",
+        desc: "Écoute un extrait audio progressif (0.1s, 0.5s, 2s, 4s, 8s, 15s) et devine le morceau avant tes potes.",
+      },
+      coverspot: {
+        title: "Coverspot",
+        desc: "Reconnais l'album à partir de sa pochette pixelisée qui se dévoile au fil des essais.",
+      },
+      colorspot: {
+        title: "Colorspot",
+        desc: "Mémorise la couleur cible pendant 4 secondes puis recrée-la au plus proche avec les curseurs.",
+      },
+      wordspot: {
+        title: "Wordspot",
+        desc: "Crack le mot secret de 5 lettres en 6 essais max avant le reste de la room.",
+      },
+      factspot: {
+        title: "Factspot",
+        desc: "5 affirmations insolites : clique vite sur FACT (Vrai) ou CAP (Faux) pour marquer un max de points.",
+      },
+      cluespot: {
+        title: "Cluespot",
+        desc: "Trouve le mot secret grâce au thermomètre de proximité sémantique (0° glacé → 100° brûlant).",
+      },
+      countspot: {
+        title: "Countspot",
+        desc: "Un bocal, une seule estimation : le joueur le plus proche du nombre exact remporte la manche.",
+      },
+      spellspot: {
+        title: "Spellspot",
+        desc: "Écoute le mot piège dicté à l'audio et écris son orthographe exacte (accents inclus) en 3 essais.",
+      },
+      rankspot: {
+        title: "Rankspot",
+        desc: "Classe 5 éléments à l'aveugle du #1 au #5 sans savoir ce qui arrive ensuite, puis comparez vos tops !",
+      },
+      ricochet: {
+        title: "Ricochet",
+        desc: "Vise les bons angles, rebondis sur les bumpers et détruis tous les blocs en un minimum de tirs.",
       },
     }[state.game_type] || { title: "GSBspot", desc: "" };
 
@@ -528,6 +597,7 @@ function renderRoom(state) {
   if (state.moviespot) renderMoviespot(state);
   if (state.affichespot) renderAffichespot(state);
   if (state.flagspot) renderFlagspot(state);
+  window.ExtraGames?.render(state);
   renderRoundOver(state);
   renderLeaderboard(state);
 }
@@ -825,6 +895,7 @@ function renderLeaderboard(state) {
   state.players.forEach((p, idx) => {
     const row = document.createElement("div");
     row.className = `player-row ${p.id === state.you_id ? "me" : ""} ${p.solved ? "solved" : ""}`;
+    const ex = p.extra_summary || {};
     let status = "En attente";
     if (state.phase !== "lobby") {
       if (p.solved) {
@@ -836,8 +907,22 @@ function renderLeaderboard(state) {
           status = `Trouvé · extrait ${clueSec}s`;
         } else if (state.game_type === "flagspot") {
           status = `Trouvé · ${Number(p.revealed_pct || 0).toFixed(1)}% révélé`;
+        } else if (state.game_type === "colorspot") {
+          status = `Validé · ${ex.color_accuracy != null ? ex.color_accuracy.toFixed(1) + "%" : ""}`;
+        } else if (state.game_type === "factspot") {
+          status = `Terminé · ${ex.fact_ok || 0}/5 exact(s)`;
+        } else if (state.game_type === "countspot") {
+          status = ex.count_diff != null ? `Écart ${ex.count_diff}` : "Estimation verrouillée";
+        } else if (state.game_type === "rankspot") {
+          status = "Top 5 verrouillé";
+        } else if (state.game_type === "ricochet") {
+          status = `Nettoyé · ${ex.ricochet_shots || 1} tir(s)`;
+        } else if (state.game_type === "wordspot") {
+          status = `Trouvé · ${ex.word_rows || 1}/6`;
+        } else if (state.game_type === "cluespot") {
+          status = `Trouvé · ${p.attempts_count} essais`;
         } else {
-          status = `Trouvé · ${p.attempts_count}/6`;
+          status = `Trouvé · ${sec}`;
         }
       } else if (p.gave_up) {
         status = "Abandon";
@@ -848,6 +933,24 @@ function renderLeaderboard(state) {
         status = `Indice ${clueSec}s · ${p.attempts_count}/4`;
       } else if (state.game_type === "flagspot") {
         status = `${p.peeks_count || 0} clic(s) · ${Number(p.revealed_pct || 0).toFixed(1)}% · ${p.attempts_count}/5`;
+      } else if (state.game_type === "songspot") {
+        status = `Palier ${p.clue_stage || 1}/6 · ${p.attempts_count} err.`;
+      } else if (state.game_type === "wordspot") {
+        status = `Essai ${(ex.word_rows || 0) + 1}/6`;
+      } else if (state.game_type === "factspot") {
+        status = `Question ${(ex.fact_done || 0) + 1}/5`;
+      } else if (state.game_type === "cluespot") {
+        status = `Meilleur : ${Number(ex.clue_best || 0).toFixed(1)}°`;
+      } else if (state.game_type === "rankspot") {
+        status = `${ex.rank_placed || 0}/5 placés`;
+      } else if (state.game_type === "ricochet") {
+        status = ex.ricochet_blocks_left != null
+          ? `${ex.ricochet_blocks_left} blocs · ${ex.ricochet_shots || 0} tirs`
+          : "En train de viser…";
+      } else if (state.game_type === "colorspot" || state.game_type === "countspot") {
+        status = "Réfléchit…";
+      } else if (state.game_type === "spellspot") {
+        status = `Essai ${p.attempts_count + 1}/3`;
       } else {
         status = `Essai ${p.attempts_count + 1}/6`;
       }

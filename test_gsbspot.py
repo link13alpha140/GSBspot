@@ -1,8 +1,11 @@
 from fastapi.testclient import TestClient
 
 from data.borders import BORDER_GRAPH
+from data.clues import CLUE_BY_ID
 from data.flags import FLAG_CATALOG
 from data.movies import MOVIE_CATALOG
+from data.music import MUSIC_CATALOG
+from data.words import SPELL_BY_ID
 from server import ROOMS, app
 
 
@@ -22,9 +25,17 @@ def test_health_and_large_catalogs():
     assert h["movies"] >= 500
     assert h["trailers"] >= 500
     assert h["flags"] >= 190
+    assert h["tracks"] >= 200
+    assert h["facts"] >= 75
+    assert h["wordspot_words"] >= 300
+    assert h["spell_words"] >= 100
+    assert h["clue_worlds"] >= 20
+    assert h["rank_categories"] >= 18
     assert len(client.get("/api/catalog/countries").json()) >= 150
     assert len(client.get("/api/catalog/movies").json()) >= 500
     assert len(client.get("/api/catalog/flags").json()) >= 190
+    assert len(client.get("/api/catalog/songs").json()) >= 200
+    assert len(client.get("/api/catalog/albums").json()) >= 150
 
 
 def test_authentic_borderspot_rules_and_western_sahara():
@@ -301,3 +312,162 @@ def test_flagspot_progressive_peeks_scoring_and_five_attempts():
         st1 = recv_state(ws1)
         _ = recv_state(ws2)
         assert st1["difficulty"] == "medium"
+
+
+def test_all_ten_extra_allspot_games_end_to_end():
+    client = TestClient(app)
+    with client.websocket_connect("/ws") as ws1, client.websocket_connect("/ws") as ws2:
+        ws1.send_json({"action": "create_room", "name": "Aramis", "color": "#3b82f6", "game_type": "songspot"})
+        st1 = recv_state(ws1)
+        code = st1["code"]
+        ws2.send_json({"action": "join_room", "code": code, "name": "Pote", "color": "#10b981"})
+        _ = recv_state(ws1)
+        _ = recv_state(ws2)
+
+        def switch_and_start(gt: str):
+            ws1.send_json({"action": "switch_game", "game_type": gt})
+            _ = recv_state(ws1)
+            _ = recv_state(ws2)
+            ws1.send_json({"action": "start_round"})
+            return recv_state(ws1), recv_state(ws2)
+
+        # 1. Songspot
+        s1, _ = switch_and_start("songspot")
+        assert s1["songspot"]["allowed_sec"] == 0.1
+        ws1.send_json({"action": "skip_song_clue"})
+        s1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert s1["songspot"]["allowed_sec"] == 0.5
+        track = MUSIC_CATALOG.by_id[ROOMS[code].extra["track_id"]]
+        ws1.send_json({"action": "guess_song", "guess": track.title})
+        s1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert s1["songspot"]["my_solved"] is True
+        ws2.send_json({"action": "give_up"})
+        s1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert s1["phase"] == "round_over"
+
+        # 2. Coverspot
+        s1, _ = switch_and_start("coverspot")
+        cov_r = client.get(s1["coverspot"]["cover_url"])
+        assert cov_r.status_code == 200 and cov_r.headers["content-type"].startswith("image/jpeg")
+        track = MUSIC_CATALOG.by_id[ROOMS[code].extra["track_id"]]
+        ws1.send_json({"action": "guess_cover", "guess": track.album})
+        s1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert s1["coverspot"]["my_solved"] is True
+        ws2.send_json({"action": "give_up"})
+        assert recv_state(ws1)["phase"] == "round_over"
+        _ = recv_state(ws2)
+
+        # 3. Colorspot
+        s1, _ = switch_and_start("colorspot")
+        r_t, g_t, b_t = ROOMS[code].extra["r"], ROOMS[code].extra["g"], ROOMS[code].extra["b"]
+        ws1.send_json({"action": "submit_color", "r": r_t, "g": g_t, "b": b_t})
+        s1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert s1["colorspot"]["my_accuracy"] == 100.0
+        ws2.send_json({"action": "submit_color", "r": 0, "g": 0, "b": 0})
+        s1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert s1["phase"] == "round_over" and len(s1["colorspot"]["all_guesses"]) == 2
+
+        # 4. Wordspot
+        s1, _ = switch_and_start("wordspot")
+        secret = ROOMS[code].extra["secret"]
+        ws1.send_json({"action": "guess_word", "word": "ARBRE" if secret != "ARBRE" else "AVION"})
+        s1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert len(s1["wordspot"]["rows"]) == 1
+        ws1.send_json({"action": "guess_word", "word": secret})
+        s1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert s1["wordspot"]["my_solved"] is True
+        ws2.send_json({"action": "give_up"})
+        assert recv_state(ws1)["phase"] == "round_over"
+        _ = recv_state(ws2)
+
+        # 5. Factspot
+        s1, _ = switch_and_start("factspot")
+        items = ROOMS[code].extra["items"]
+        assert len(items) == 5
+        for it in items:
+            ws1.send_json({"action": "answer_fact", "choice": it["is_fact"]})
+            s1 = recv_state(ws1)
+            _ = recv_state(ws2)
+        assert s1["factspot"]["my_solved"] is True
+        assert s1["factspot"]["correct_count"] == 5
+        ws2.send_json({"action": "give_up"})
+        assert recv_state(ws1)["phase"] == "round_over"
+        _ = recv_state(ws2)
+
+        # 6. Cluespot
+        s1, _ = switch_and_start("cluespot")
+        world = CLUE_BY_ID[ROOMS[code].extra["world_id"]]
+        ws1.send_json({"action": "use_clue_hint"})
+        s1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert s1["cluespot"]["hints_used"] == 1
+        ws1.send_json({"action": "guess_clue", "word": world.ring_90[0]})
+        s1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert s1["cluespot"]["guesses"][0]["warmth"] >= 85.0
+        ws1.send_json({"action": "guess_clue", "word": world.secret})
+        s1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert s1["cluespot"]["my_solved"] is True
+        ws2.send_json({"action": "give_up"})
+        assert recv_state(ws1)["phase"] == "round_over"
+        _ = recv_state(ws2)
+
+        # 7. Countspot
+        s1, _ = switch_and_start("countspot")
+        exact_n = ROOMS[code].extra["target_count"]
+        ws1.send_json({"action": "submit_count", "guess": exact_n})
+        _ = recv_state(ws1)
+        _ = recv_state(ws2)
+        ws2.send_json({"action": "submit_count", "guess": exact_n + 20})
+        s1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert s1["phase"] == "round_over"
+        assert s1["countspot"]["target_count"] == exact_n
+
+        # 8. Spellspot
+        s1, _ = switch_and_start("spellspot")
+        sw = SPELL_BY_ID[ROOMS[code].extra["spell_id"]]
+        ws1.send_json({"action": "guess_spell", "word": sw.word})
+        s1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert s1["spellspot"]["my_solved"] is True
+        ws2.send_json({"action": "give_up"})
+        assert recv_state(ws1)["phase"] == "round_over"
+        _ = recv_state(ws2)
+
+        # 9. Rankspot
+        s1, _ = switch_and_start("rankspot")
+        for slot in range(5):
+            ws1.send_json({"action": "place_rank", "slot": slot})
+            _ = recv_state(ws1)
+            _ = recv_state(ws2)
+        for slot in reversed(range(5)):
+            ws2.send_json({"action": "place_rank", "slot": slot})
+            s1 = recv_state(ws1)
+            _ = recv_state(ws2)
+        assert s1["phase"] == "round_over"
+        assert len(s1["rankspot"]["all_rankings"]) == 2
+        assert all(p["round_score"] >= 500 for p in s1["players"])
+
+        # 10. Ricochet
+        s1, _ = switch_and_start("ricochet")
+        assert len(s1["ricochet"]["blocks"]) >= 9
+        ws1.send_json({"action": "ricochet_progress", "shots": 1, "blocks_left": 5})
+        _ = recv_state(ws1)
+        _ = recv_state(ws2)
+        ws1.send_json({"action": "finish_ricochet", "shots": 2})
+        s1 = recv_state(ws1)
+        _ = recv_state(ws2)
+        assert s1["ricochet"]["my_solved"] is True
+        ws2.send_json({"action": "give_up"})
+        assert recv_state(ws1)["phase"] == "round_over"
+        _ = recv_state(ws2)

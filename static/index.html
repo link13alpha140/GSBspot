@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://www.youtube.com">
   <link rel="preconnect" href="https://i.ytimg.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=6" />
+  <link rel="stylesheet" href="/static/style.css?v=7" />
 </head>
 <body>
   <div id="toast-container"></div>
@@ -21,7 +21,7 @@
         <span class="brand-dot"></span>
         <h1>GSBspot</h1>
       </div>
-      <p class="brand-sub">Salles multijoueurs temps réel — géographie & cinéma</p>
+      <p class="brand-sub">14 mini-jeux multijoueurs temps réel entre potes</p>
     </header>
 
     <section class="panel profile-panel">
@@ -37,63 +37,13 @@
       </div>
     </section>
 
-    <section class="games-grid">
-      <button type="button" class="game-tile selected" data-game="borderspot" id="card-borderspot">
-        <div class="tile-banner">
-          <img src="/static/img/borderspot.jpg?v=4" alt="Borderspot" loading="eager" />
-          <span class="tile-pill">6 200+ trajets</span>
-          <span class="tile-selected-badge">Sélectionné</span>
-        </div>
-        <div class="tile-body">
-          <h2>Borderspot</h2>
-          <p>Relie deux pays par frontières terrestres sur le globe 3D. Difficulté progressive à chaque manche.</p>
-        </div>
-      </button>
-
-      <button type="button" class="game-tile" data-game="moviespot" id="card-moviespot">
-        <div class="tile-banner">
-          <img src="/static/img/moviespot.jpg?v=4" alt="Moviespot" loading="eager" />
-          <span class="tile-pill">520+ trailers</span>
-          <span class="tile-selected-badge">Sélectionné</span>
-        </div>
-        <div class="tile-body">
-          <h2>Moviespot</h2>
-          <p>Reconnais le film à partir de courts extraits de bande-annonce : 1s, 3s, 6s puis 10s.</p>
-        </div>
-      </button>
-
-      <button type="button" class="game-tile" data-game="affichespot" id="card-affichespot">
-        <div class="tile-banner">
-          <img src="/static/img/affichespot.jpg?v=6" alt="Affichespot" loading="eager" />
-          <span class="tile-pill">540+ films</span>
-          <span class="tile-selected-badge">Sélectionné</span>
-        </div>
-        <div class="tile-body">
-          <h2>Affichespot</h2>
-          <p>Devine le film à partir de son affiche floutée et d'indices progressifs. Le plus rapide gagne.</p>
-        </div>
-      </button>
-
-      <button type="button" class="game-tile" data-game="flagspot" id="card-flagspot">
-        <div class="tile-banner">
-          <img src="/static/img/flagspot.jpg?v=6" alt="Flagspot" loading="eager" />
-          <span class="tile-pill">194 drapeaux</span>
-          <span class="tile-selected-badge">Sélectionné</span>
-        </div>
-        <div class="tile-body">
-          <h2>Flagspot</h2>
-          <p>Gratte le moins possible de la carte pour reconnaître le drapeau en 5 essais max. Chaque clic grandit.</p>
-        </div>
-      </button>
-    </section>
-
     <section class="actions-grid">
       <div class="panel action-panel">
         <div class="action-copy">
           <h3>Nouvelle salle</h3>
-          <p class="muted">Crée un salon privé et invite tes potes avec le code ou le lien.</p>
+          <p class="muted">Sélectionne un jeu ci-dessous puis crée ton salon privé.</p>
         </div>
-        <button id="btn-create-room" class="btn btn-primary btn-full">Créer une room</button>
+        <button id="btn-create-room" class="btn btn-primary btn-full">Créer une room · Borderspot</button>
       </div>
 
       <div class="panel action-panel">
@@ -106,6 +56,184 @@
           <button id="btn-join-room" class="btn btn-secondary">Entrer</button>
         </div>
       </div>
+    </section>
+
+    <nav class="cat-tabs" id="cat-tabs">
+      <button type="button" class="cat-tab active" data-cat="all">Tous (14)</button>
+      <button type="button" class="cat-tab" data-cat="geo">Géo (2)</button>
+      <button type="button" class="cat-tab" data-cat="media">Ciné & Musique (4)</button>
+      <button type="button" class="cat-tab" data-cat="words">Mots & Quiz (4)</button>
+      <button type="button" class="cat-tab" data-cat="arcade">Réflexe & Fun (4)</button>
+    </nav>
+
+    <section class="games-grid" id="games-grid">
+      <button type="button" class="game-tile selected" data-game="borderspot" data-cat="geo" data-title="Borderspot">
+        <div class="tile-banner">
+          <img src="/static/img/borderspot.jpg?v=7" alt="Borderspot" loading="eager" />
+          <span class="tile-pill">6 200+ trajets</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Borderspot</h2>
+          <p>Relie deux pays par frontières terrestres sur le globe 3D. Difficulté progressive.</p>
+        </div>
+      </button>
+
+      <button type="button" class="game-tile" data-game="flagspot" data-cat="geo" data-title="Flagspot">
+        <div class="tile-banner">
+          <img src="/static/img/flagspot.jpg?v=7" alt="Flagspot" loading="eager" />
+          <span class="tile-pill">194 drapeaux</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Flagspot</h2>
+          <p>Gratte le moins possible de la carte pour reconnaître le drapeau en 5 essais max.</p>
+        </div>
+      </button>
+
+      <button type="button" class="game-tile" data-game="moviespot" data-cat="media" data-title="Moviespot">
+        <div class="tile-banner">
+          <img src="/static/img/moviespot.jpg?v=7" alt="Moviespot" loading="eager" />
+          <span class="tile-pill">520+ trailers</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Moviespot</h2>
+          <p>Reconnais le film à partir de courts extraits de bande-annonce : 1s, 3s, 6s puis 10s.</p>
+        </div>
+      </button>
+
+      <button type="button" class="game-tile" data-game="affichespot" data-cat="media" data-title="Affichespot">
+        <div class="tile-banner">
+          <img src="/static/img/affichespot.jpg?v=7" alt="Affichespot" loading="lazy" />
+          <span class="tile-pill">540+ films</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Affichespot</h2>
+          <p>Devine le film à partir de son affiche floutée et d'indices progressifs.</p>
+        </div>
+      </button>
+
+      <button type="button" class="game-tile" data-game="songspot" data-cat="media" data-title="Songspot">
+        <div class="tile-banner">
+          <img src="/static/img/songspot.jpg?v=7" alt="Songspot" loading="lazy" />
+          <span class="tile-pill">230+ hits</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Songspot</h2>
+          <p>Blind-test ultra rapide à partir d'extraits audio : 0.1s, 0.5s, 2s, 4s, 8s, 15s.</p>
+        </div>
+      </button>
+
+      <button type="button" class="game-tile" data-game="coverspot" data-cat="media" data-title="Coverspot">
+        <div class="tile-banner">
+          <img src="/static/img/coverspot.jpg?v=7" alt="Coverspot" loading="lazy" />
+          <span class="tile-pill">170+ albums</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Coverspot</h2>
+          <p>Identifie l'album à partir de sa pochette pixelisée qui se dévoile peu à peu.</p>
+        </div>
+      </button>
+
+      <button type="button" class="game-tile" data-game="wordspot" data-cat="words" data-title="Wordspot">
+        <div class="tile-banner">
+          <img src="/static/img/wordspot.jpg?v=7" alt="Wordspot" loading="lazy" />
+          <span class="tile-pill">5 lettres · 6 essais</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Wordspot</h2>
+          <p>Trouve le mot secret de 5 lettres avant les autres en 6 essais max.</p>
+        </div>
+      </button>
+
+      <button type="button" class="game-tile" data-game="cluespot" data-cat="words" data-title="Cluespot">
+        <div class="tile-banner">
+          <img src="/static/img/cluespot.jpg?v=7" alt="Cluespot" loading="lazy" />
+          <span class="tile-pill">Chaud / Froid</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Cluespot</h2>
+          <p>Approche-toi du mot secret grâce au thermomètre de proximité sémantique.</p>
+        </div>
+      </button>
+
+      <button type="button" class="game-tile" data-game="spellspot" data-cat="words" data-title="Spellspot">
+        <div class="tile-banner">
+          <img src="/static/img/spellspot.jpg?v=7" alt="Spellspot" loading="lazy" />
+          <span class="tile-pill">140+ mots pièges</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Spellspot</h2>
+          <p>Écoute le mot dicté à l'audio et écris son orthographe exacte en 3 essais.</p>
+        </div>
+      </button>
+
+      <button type="button" class="game-tile" data-game="factspot" data-cat="words" data-title="Factspot">
+        <div class="tile-banner">
+          <img src="/static/img/factspot.jpg?v=7" alt="Factspot" loading="lazy" />
+          <span class="tile-pill">Fact or Cap</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Factspot</h2>
+          <p>5 affirmations insolites par manche : décide vite si c'est FACT (vrai) ou CAP (faux).</p>
+        </div>
+      </button>
+
+      <button type="button" class="game-tile" data-game="colorspot" data-cat="arcade" data-title="Colorspot">
+        <div class="tile-banner">
+          <img src="/static/img/colorspot.jpg?v=7" alt="Colorspot" loading="lazy" />
+          <span class="tile-pill">Mémoire visuelle</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Colorspot</h2>
+          <p>Mémorise la couleur pendant 4 secondes puis reproduis-la au plus proche.</p>
+        </div>
+      </button>
+
+      <button type="button" class="game-tile" data-game="countspot" data-cat="arcade" data-title="Countspot">
+        <div class="tile-banner">
+          <img src="/static/img/countspot.jpg?v=7" alt="Countspot" loading="lazy" />
+          <span class="tile-pill">1 seule estimation</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Countspot</h2>
+          <p>Un bocal rempli d'objets, une seule estimation : le plus proche du total gagne.</p>
+        </div>
+      </button>
+
+      <button type="button" class="game-tile" data-game="rankspot" data-cat="arcade" data-title="Rankspot">
+        <div class="tile-banner">
+          <img src="/static/img/rankspot.jpg?v=7" alt="Rankspot" loading="lazy" />
+          <span class="tile-pill">Blind Top 5</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Rankspot</h2>
+          <p>Classe 5 éléments à l'aveugle du #1 au #5 sans savoir ce qui arrive ensuite.</p>
+        </div>
+      </button>
+
+      <button type="button" class="game-tile" data-game="ricochet" data-cat="arcade" data-title="Ricochet">
+        <div class="tile-banner">
+          <img src="/static/img/ricochet.jpg?v=7" alt="Ricochet" loading="lazy" />
+          <span class="tile-pill">Angles & rebonds</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Ricochet</h2>
+          <p>Vise les bons angles et casse tous les blocs en un minimum de tirs sur le même niveau.</p>
+        </div>
+      </button>
     </section>
   </main>
 
@@ -125,12 +253,33 @@
         </button>
       </div>
 
-      <nav class="mode-switch" id="game-switcher">
-        <button class="mode-btn" data-switch="borderspot">Borderspot</button>
-        <button class="mode-btn" data-switch="moviespot">Moviespot</button>
-        <button class="mode-btn" data-switch="affichespot">Affichespot</button>
-        <button class="mode-btn" data-switch="flagspot">Flagspot</button>
-      </nav>
+      <div class="mode-select-wrap">
+        <label for="mode-select" class="code-label">JEU</label>
+        <select id="mode-select" class="mode-select">
+          <optgroup label="Géographie">
+            <option value="borderspot">Borderspot (Globe 3D)</option>
+            <option value="flagspot">Flagspot (Drapeaux)</option>
+          </optgroup>
+          <optgroup label="Cinéma & Musique">
+            <option value="moviespot">Moviespot (Trailers)</option>
+            <option value="affichespot">Affichespot (Affiches)</option>
+            <option value="songspot">Songspot (Blind-test)</option>
+            <option value="coverspot">Coverspot (Pochettes)</option>
+          </optgroup>
+          <optgroup label="Mots & Quiz">
+            <option value="wordspot">Wordspot (5 lettres)</option>
+            <option value="cluespot">Cluespot (Chaud/Froid)</option>
+            <option value="spellspot">Spellspot (Dictée)</option>
+            <option value="factspot">Factspot (Fact or Cap)</option>
+          </optgroup>
+          <optgroup label="Réflexe & Fun">
+            <option value="colorspot">Colorspot (Mémoire)</option>
+            <option value="countspot">Countspot (Estimation)</option>
+            <option value="rankspot">Rankspot (Blind Top 5)</option>
+            <option value="ricochet">Ricochet (Casse-briques)</option>
+          </optgroup>
+        </select>
+      </div>
 
       <div class="bar-right">
         <span id="streak-badge" class="stat-chip" title="Série Borderspot">Série 0</span>
@@ -205,7 +354,7 @@
           <p id="lobby-wait-hint" class="muted-sm hidden">En attente du lancement par l'hôte…</p>
         </div>
 
-        <!-- BORDERSPOT -->
+        <!-- 1. BORDERSPOT -->
         <div id="borderspot-panel" class="arena hidden">
           <div class="panel route-header">
             <div class="route-endpoint">
@@ -261,7 +410,7 @@
           </div>
         </div>
 
-        <!-- MOVIESPOT (TRAILER CLUES 1s -> 3s -> 6s -> 10s) -->
+        <!-- 2. MOVIESPOT -->
         <div id="moviespot-panel" class="arena hidden">
           <div class="panel mv-header">
             <div class="mv-header-left">
@@ -308,7 +457,7 @@
                 </button>
                 <input id="mv-volume" type="range" min="0" max="100" value="80" class="mv-volume" aria-label="Volume" />
               </div>
-              <button id="mv-broken-btn" type="button" class="text-btn mv-broken-link" title="Passer si la vidéo YouTube ne se lance pas">Vidéo bloquée ?</button>
+              <button id="mv-broken-btn" type="button" class="text-btn mv-broken-link">Vidéo bloquée ?</button>
             </div>
           </div>
 
@@ -345,7 +494,7 @@
           </div>
         </div>
 
-        <!-- AFFICHESPOT -->
+        <!-- 3. AFFICHESPOT -->
         <div id="affichespot-panel" class="arena hidden">
           <div class="affiche-layout">
             <div class="panel poster-panel">
@@ -389,7 +538,7 @@
           </div>
         </div>
 
-        <!-- FLAGSPOT (SCRATCH-OFF PROGRESSIVE PEEKS) -->
+        <!-- 4. FLAGSPOT -->
         <div id="flagspot-panel" class="arena hidden">
           <div class="panel fs-header">
             <div class="fs-header-left">
@@ -411,7 +560,7 @@
               </div>
             </div>
             <div class="fs-sub-bar">
-              <span id="fs-next-size-hint" class="muted-sm">Prochain point : petit (gratuit)</span>
+              <span id="fs-next-size-hint" class="muted-sm">Prochain point : rayon 24px (gratuit)</span>
               <div id="fs-attempt-dots" class="attempt-dots"></div>
             </div>
           </div>
@@ -439,6 +588,343 @@
           </div>
         </div>
 
+        <!-- 5. SONGSPOT -->
+        <div id="songspot-panel" class="arena hidden">
+          <div class="panel mv-header">
+            <div class="mv-header-left">
+              <span id="sg-diff-badge" class="diff-badge">Facile</span>
+              <span class="muted-sm">Écoute l'extrait progressif et reconnais le morceau</span>
+            </div>
+            <div id="sg-clue-steps" class="mv-clue-pills">
+              <span class="mv-pill mono active" data-step="1">0.1s</span>
+              <span class="mv-pill mono" data-step="2">0.5s</span>
+              <span class="mv-pill mono" data-step="3">2s</span>
+              <span class="mv-pill mono" data-step="4">4s</span>
+              <span class="mv-pill mono" data-step="5">8s</span>
+              <span class="mv-pill mono" data-step="6">15s</span>
+            </div>
+          </div>
+
+          <div class="panel sg-player-panel">
+            <div id="sg-eq" class="sg-eq">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="mv-controls-bar">
+              <button id="sg-play-btn" type="button" class="btn btn-primary mv-play-btn">Écouter (0.1s)</button>
+              <div class="mv-progress-wrap">
+                <div class="mv-progress-track">
+                  <div id="sg-progress-fill" class="mv-progress-fill"></div>
+                </div>
+                <span id="sg-time-label" class="mv-time-label mono">0.0s / 0.1s</span>
+              </div>
+              <input id="sg-volume" type="range" min="0" max="100" value="80" class="mv-volume" aria-label="Volume audio" />
+            </div>
+          </div>
+
+          <div id="sg-reveal-card" class="panel mv-reveal-card hidden">
+            <img id="sg-reveal-cover" class="sg-reveal-cover" alt="Pochette" />
+            <div class="mv-reveal-info">
+              <span class="kicker">MORCEAU RÉVÉLÉ</span>
+              <h3 id="sg-reveal-title"></h3>
+              <p id="sg-reveal-meta" class="muted"></p>
+            </div>
+          </div>
+
+          <div class="panel guess-bar" id="sg-controls">
+            <div class="ac-wrap">
+              <input id="sg-input" type="text" placeholder="Titre du morceau ou artiste…" autocomplete="off" />
+              <div id="sg-dropdown" class="ac-dropdown hidden"></div>
+            </div>
+            <button id="sg-submit" class="btn btn-primary">Valider</button>
+          </div>
+
+          <div class="secondary-actions" id="sg-extra-actions">
+            <button id="sg-skip" class="btn btn-secondary">Indice suivant (0.5s)</button>
+            <button id="sg-giveup" class="btn btn-ghost-danger">Abandonner</button>
+          </div>
+
+          <div class="panel attempts-panel">
+            <div class="clues-head">
+              <span class="section-label">Essais</span>
+              <div id="sg-attempt-dots" class="attempt-dots"></div>
+            </div>
+            <div id="sg-attempts-list" class="attempts-list"></div>
+          </div>
+        </div>
+
+        <!-- 6. COVERSPOT -->
+        <div id="coverspot-panel" class="arena hidden">
+          <div class="affiche-layout">
+            <div class="panel poster-panel">
+              <div class="poster-frame">
+                <span class="stage-tag mono" id="cv-stage-badge">1 / 6</span>
+                <img id="cv-poster" class="cover-img" alt="Pochette d'album" />
+              </div>
+              <div id="cv-answer-overlay" class="answer-box hidden">
+                <h3 id="cv-answer-title"></h3>
+                <p id="cv-answer-meta" class="muted-sm"></p>
+              </div>
+            </div>
+
+            <div class="affiche-right">
+              <div class="panel clues-panel">
+                <div class="clues-head">
+                  <span id="cv-diff-badge" class="diff-badge">Facile</span>
+                  <div id="cv-attempt-dots" class="attempt-dots"></div>
+                </div>
+                <div id="cv-clues-list" class="clues-list"></div>
+              </div>
+
+              <div class="panel guess-bar" id="cv-controls">
+                <div class="ac-wrap">
+                  <input id="cv-input" type="text" placeholder="Nom de l'album ou artiste…" autocomplete="off" />
+                  <div id="cv-dropdown" class="ac-dropdown hidden"></div>
+                </div>
+                <button id="cv-submit" class="btn btn-primary">Deviner</button>
+              </div>
+
+              <div class="secondary-actions" id="cv-extra-actions">
+                <button id="cv-skip" class="btn btn-secondary">Dévoiler davantage (-1 essai)</button>
+                <button id="cv-giveup" class="btn btn-ghost-danger">Abandonner</button>
+              </div>
+
+              <div class="panel attempts-panel">
+                <div class="section-label">Essais</div>
+                <div id="cv-attempts-list" class="attempts-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. COLORSPOT -->
+        <div id="colorspot-panel" class="arena hidden">
+          <div class="panel mv-header">
+            <div class="mv-header-left">
+              <span class="diff-badge">Mémoire</span>
+              <strong id="cl-name">Couleur</strong>
+            </div>
+            <span id="cl-target-hex" class="stat-chip mono">???</span>
+          </div>
+
+          <div class="panel cl-stage">
+            <div id="cl-preview-banner" class="countdown-banner">
+              Mémorise cette couleur ! Disparition dans <strong id="cl-preview-sec" class="mono">4.0</strong>s
+            </div>
+            <div class="cl-swatches-row">
+              <div class="cl-swatch-col">
+                <span class="section-label">Couleur cible</span>
+                <div id="cl-target-swatch" class="cl-big-swatch"></div>
+              </div>
+              <div class="cl-swatch-col">
+                <span class="section-label">Ta couleur (<span id="cl-user-hex" class="mono">#2D7DD2</span>)</span>
+                <div id="cl-user-swatch" class="cl-big-swatch"></div>
+              </div>
+            </div>
+
+            <div id="cl-picker-wrap" class="cl-picker-wrap hidden">
+              <div class="cl-slider-row">
+                <label>Teinte <span id="cl-hue-val" class="mono">180°</span></label>
+                <input id="cl-hue" type="range" min="0" max="360" value="180" class="cl-range cl-hue-bar" />
+              </div>
+              <div class="cl-slider-row">
+                <label>Saturation <span id="cl-sat-val" class="mono">50%</span></label>
+                <input id="cl-sat" type="range" min="0" max="100" value="50" class="cl-range" />
+              </div>
+              <div class="cl-slider-row">
+                <label>Luminosité <span id="cl-lig-val" class="mono">50%</span></label>
+                <input id="cl-lig" type="range" min="5" max="95" value="50" class="cl-range" />
+              </div>
+              <button id="cl-submit" type="button" class="btn btn-primary btn-full">Valider ma couleur</button>
+            </div>
+
+            <div id="cl-compare-list" class="cl-compare-list hidden"></div>
+          </div>
+        </div>
+
+        <!-- 8. WORDSPOT -->
+        <div id="wordspot-panel" class="arena hidden">
+          <div class="panel ws-panel">
+            <div id="ws-grid" class="ws-grid"></div>
+            <div id="ws-reveal" class="answer-box hidden">
+              <h3>Mot secret : <span id="ws-reveal-word" class="mono"></span></h3>
+            </div>
+            <div id="ws-keyboard" class="ws-keyboard"></div>
+            <div class="secondary-actions" style="justify-content:center; margin-top:8px;">
+              <button id="ws-giveup" type="button" class="btn btn-ghost-danger">Abandonner</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 9. FACTSPOT -->
+        <div id="factspot-panel" class="arena hidden">
+          <div class="panel mv-header">
+            <div class="mv-header-left">
+              <span class="diff-badge">Fact or Cap</span>
+              <span id="fc-progress" class="stat-chip mono">1 / 5</span>
+            </div>
+            <span id="fc-score-live" class="stat-chip mono">0 / 0 exact(s)</span>
+          </div>
+
+          <div id="fc-card" class="panel fc-card">
+            <span id="fc-cat" class="kicker">SCIENCE</span>
+            <p id="fc-statement" class="fc-statement"></p>
+            <div class="fc-btn-row">
+              <button id="fc-btn-fact" type="button" class="btn fc-btn-fact">FACT (Vrai)</button>
+              <button id="fc-btn-cap" type="button" class="btn fc-btn-cap">CAP (Faux)</button>
+            </div>
+          </div>
+
+          <div class="panel attempts-panel">
+            <div class="section-label">Réponses & explications</div>
+            <div id="fc-history" class="attempts-list"></div>
+          </div>
+        </div>
+
+        <!-- 10. CLUESPOT -->
+        <div id="cluespot-panel" class="arena hidden">
+          <div class="panel mv-header">
+            <div class="mv-header-left">
+              <span id="cs-cat-badge" class="diff-badge">Thème</span>
+              <span class="muted-sm">Trouve le mot secret à la chaleur sémantique</span>
+            </div>
+            <span id="cs-count-badge" class="stat-chip mono">0 essai(s)</span>
+          </div>
+
+          <div id="cs-reveal" class="panel fs-reveal-box hidden">
+            <span class="kicker">MOT SECRET</span>
+            <h3 id="cs-reveal-word"></h3>
+          </div>
+
+          <div id="cs-hints-list" class="panel clues-panel hidden"></div>
+          <div id="cs-last" class="panel cs-last hidden"></div>
+
+          <div class="panel guess-bar" id="cs-controls">
+            <input id="cs-input" type="text" placeholder="Propose un mot français…" autocomplete="off" />
+            <button id="cs-submit" type="button" class="btn btn-primary">Tester</button>
+          </div>
+
+          <div class="secondary-actions" id="cs-extra-actions">
+            <button id="cs-hint-btn" type="button" class="btn btn-secondary">Indice (0/3, -120 pts)</button>
+            <button id="cs-giveup" type="button" class="btn btn-ghost-danger">Abandonner</button>
+          </div>
+
+          <div class="panel attempts-panel">
+            <div class="section-label">Mots testés (classés du plus chaud au plus froid)</div>
+            <div id="cs-guesses-list" class="attempts-list"></div>
+          </div>
+        </div>
+
+        <!-- 11. COUNTSPOT -->
+        <div id="countspot-panel" class="arena hidden">
+          <div class="panel mv-header">
+            <div class="mv-header-left">
+              <strong id="ct-title">Bocal</strong>
+              <span id="ct-prompt" class="muted-sm">Combien d'objets ?</span>
+            </div>
+            <span class="diff-badge">1 essai</span>
+          </div>
+
+          <div class="panel ct-panel">
+            <canvas id="ct-canvas" class="ct-canvas"></canvas>
+          </div>
+
+          <div id="ct-locked-msg" class="panel ct-locked hidden"></div>
+
+          <div class="panel guess-bar" id="ct-controls">
+            <input id="ct-input" type="number" min="1" max="9999" placeholder="Ton estimation (ex : 120)…" />
+            <button id="ct-submit" type="button" class="btn btn-primary">Valider</button>
+          </div>
+
+          <div id="ct-reveal" class="panel fs-reveal-box hidden">
+            <span class="kicker">TOTAL EXACT</span>
+            <h3 id="ct-exact"></h3>
+            <div id="ct-results-list" class="attempts-list" style="margin-top:10px;"></div>
+          </div>
+        </div>
+
+        <!-- 12. SPELLSPOT -->
+        <div id="spellspot-panel" class="arena hidden">
+          <div class="panel mv-header">
+            <div class="mv-header-left">
+              <span id="sp-diff-badge" class="diff-badge">Moyen</span>
+              <span id="sp-len-badge" class="stat-chip mono">? lettres</span>
+            </div>
+            <div id="sp-attempt-dots" class="attempt-dots"></div>
+          </div>
+
+          <div class="panel sp-panel">
+            <div class="sp-audio-row">
+              <button id="sp-play-btn" type="button" class="btn btn-primary">Écouter le mot</button>
+              <button id="sp-slow-btn" type="button" class="btn btn-secondary">Écouter lentement</button>
+            </div>
+            <div class="clue-row">
+              <div class="clue-k">Définition</div>
+              <div id="sp-def" class="clue-v"></div>
+            </div>
+            <div class="clue-row">
+              <div class="clue-k">Exemple</div>
+              <div id="sp-example" class="clue-v"></div>
+            </div>
+          </div>
+
+          <div id="sp-reveal" class="panel fs-reveal-box hidden">
+            <span class="kicker">ORTHOGRAPHE EXACTE</span>
+            <h3 id="sp-reveal-word"></h3>
+          </div>
+
+          <div class="panel guess-bar" id="sp-controls">
+            <input id="sp-input" type="text" placeholder="Écris le mot avec ses accents…" autocomplete="off" spellcheck="false" />
+            <button id="sp-submit" type="button" class="btn btn-primary">Valider</button>
+            <button id="sp-giveup" type="button" class="btn btn-ghost-danger">Abandonner</button>
+          </div>
+
+          <div class="panel attempts-panel">
+            <div class="section-label">Essais (3 max)</div>
+            <div id="sp-attempts-list" class="attempts-list"></div>
+          </div>
+        </div>
+
+        <!-- 13. RANKSPOT -->
+        <div id="rankspot-panel" class="arena hidden">
+          <div class="panel mv-header">
+            <div class="mv-header-left">
+              <span class="diff-badge">Blind Top 5</span>
+              <strong id="rk-cat">Catégorie</strong>
+            </div>
+            <span id="rk-step" class="stat-chip mono">0 / 5 placés</span>
+          </div>
+
+          <div id="rk-current-box" class="panel rk-current-box">
+            <span class="kicker">À PLACER À L'AVEUGLE</span>
+            <h3 id="rk-current-item">—</h3>
+            <p class="muted-sm">Choisis un rang libre ci-dessous avant de découvrir le prochain élément.</p>
+          </div>
+
+          <div id="rk-slots" class="rk-slots"></div>
+          <div id="rk-compare" class="panel attempts-panel hidden"></div>
+        </div>
+
+        <!-- 14. RICOCHET -->
+        <div id="ricochet-panel" class="arena hidden">
+          <div class="panel mv-header">
+            <div class="mv-header-left">
+              <span id="rc-level-badge" class="diff-badge">Niveau</span>
+              <span class="muted-sm">Vise à la souris et clique pour tirer la rafale</span>
+            </div>
+            <div class="fs-header-right">
+              <span id="rc-shots-badge" class="stat-chip mono">0 tir · Par 3</span>
+              <span id="rc-left-badge" class="stat-chip mono">? blocs</span>
+            </div>
+          </div>
+
+          <div class="panel rc-panel">
+            <canvas id="rc-canvas" class="rc-canvas"></canvas>
+            <div class="secondary-actions" style="justify-content:center; margin-top:10px;">
+              <button id="rc-giveup" type="button" class="btn btn-ghost-danger">Abandonner</button>
+            </div>
+          </div>
+        </div>
+
         <!-- ROUND OVER BAR -->
         <div id="round-over-bar" class="panel round-over hidden">
           <div>
@@ -460,8 +946,9 @@
     </div>
   </main>
 
-  <script src="/static/globe.js?v=6"></script>
-  <script src="/static/moviespot_player.js?v=6"></script>
-  <script src="/static/app.js?v=6"></script>
+  <script src="/static/globe.js?v=7"></script>
+  <script src="/static/moviespot_player.js?v=7"></script>
+  <script src="/static/extra_games.js?v=7"></script>
+  <script src="/static/app.js?v=7"></script>
 </body>
 </html>
