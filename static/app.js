@@ -4,7 +4,7 @@ const COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4"
 let selectedColor = localStorage.getItem("gsb_color") || "#3b82f6";
 if (!COLORS.includes(selectedColor)) selectedColor = "#3b82f6";
 
-let selectedGame = "borderspot";
+let selectedGame = "shuffle";
 let ws = null;
 let roomState = null;
 let countriesCatalog = [];
@@ -464,8 +464,13 @@ function renderRoom(state) {
   $("round-badge").textContent = state.round_number > 0 ? `Manche ${state.round_number}` : "Salon";
   $("btn-reset-scores").classList.toggle("hidden", !isHost);
 
-  $("mode-select").value = state.game_type;
+  $("mode-select").value = state.selected_mode || state.game_type;
   $("mode-select").disabled = !isHost || state.phase === "playing";
+  const showShuffleBadge = Boolean(state.shuffle_mode && state.phase !== "lobby");
+  $("shuffle-badge").classList.toggle("hidden", !showShuffleBadge);
+  if (showShuffleBadge) {
+    $("shuffle-badge").textContent = `Shuffle · ${state.game_label || state.game_type}`;
+  }
 
   if (state.countdown_remaining_sec !== null && state.phase === "playing") {
     $("countdown-banner").classList.remove("hidden");
@@ -516,6 +521,10 @@ function renderRoom(state) {
 
   if (isLobby) {
     const modeInfo = {
+      shuffle: {
+        title: "Mode Shuffle",
+        desc: "À chaque manche, un jeu parmi les 14 et une difficulté sont tirés au hasard (sans répétition avant d'avoir fait le tour).",
+      },
       borderspot: {
         title: "Borderspot",
         desc: "Tourne le globe 3D et relie le départ à l'arrivée. La difficulté monte automatiquement d'un cran à chaque manche.",
@@ -864,27 +873,27 @@ function renderRoundOver(state) {
   }
   bar.classList.remove("hidden");
   const solvers = state.players.filter((p) => p.solved).sort((a, b) => b.round_score - a.round_score);
-  const hasDiffCycle = state.game_type === "borderspot" || state.game_type === "moviespot" || state.game_type === "flagspot";
+  const hasDiffCycle = !state.shuffle_mode && (state.game_type === "borderspot" || state.game_type === "moviespot" || state.game_type === "flagspot");
 
   if (solvers.length) {
     const w = solvers[0];
     const timeStr = w.solve_time_ms ? ` en ${(w.solve_time_ms / 1000).toFixed(1)}s` : "";
     $("round-over-title").textContent = `${w.name} remporte la manche (+${w.round_score} pts)`;
-    const nextHint = hasDiffCycle
-      ? `Prochaine difficulté : ${state.next_difficulty_label}`
-      : "Prêts pour le prochain film ?";
+    const nextHint = state.shuffle_mode
+      ? "Prochain jeu et difficulté tirés au hasard."
+      : (hasDiffCycle ? `Prochaine difficulté : ${state.next_difficulty_label}` : "Prêts pour la manche suivante ?");
     $("round-over-sub").textContent = `Trouvé${timeStr}. ${nextHint}`;
   } else {
     $("round-over-title").textContent = "Personne n'a trouvé cette manche";
-    const nextHint = hasDiffCycle
-      ? `Prochaine manche : ${state.next_difficulty_label}`
-      : "Relancez directement une nouvelle affiche.";
+    const nextHint = state.shuffle_mode
+      ? "Lance la manche suivante pour un nouveau jeu au hasard."
+      : (hasDiffCycle ? `Prochaine manche : ${state.next_difficulty_label}` : "Relancez directement une nouvelle manche.");
     $("round-over-sub").textContent = nextHint;
   }
 
-  $("btn-next-round").textContent = hasDiffCycle
-    ? `Manche suivante (${state.next_difficulty_label})`
-    : "Relancer une manche";
+  $("btn-next-round").textContent = state.shuffle_mode
+    ? "Manche suivante (Aléatoire)"
+    : (hasDiffCycle ? `Manche suivante (${state.next_difficulty_label})` : "Relancer une manche");
 }
 
 function renderLeaderboard(state) {

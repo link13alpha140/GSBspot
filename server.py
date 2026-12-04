@@ -149,6 +149,9 @@ class Room:
     extra: dict[str, Any] = field(default_factory=dict)
     extra_meta: dict[str, Any] = field(default_factory=dict)
     used_extra: dict[str, set] = field(default_factory=dict)
+    # Shuffle mode (random game + random difficulty every round)
+    shuffle_mode: bool = False
+    shuffle_bag: list[str] = field(default_factory=list)
     # Background grace timer task
     timer_task: asyncio.Task | None = None
     last_activity: float = field(default_factory=time.time)
@@ -156,9 +159,46 @@ class Room:
 
 ROOMS: dict[str, Room] = {}
 
+ALL_PLAYABLE_GAMES: list[str] = [
+    "borderspot", "flagspot", "moviespot", "affichespot",
+    "songspot", "coverspot", "wordspot", "cluespot",
+    "spellspot", "factspot", "colorspot", "countspot",
+    "rankspot", "ricochet",
+]
+
+GAME_LABELS: dict[str, str] = {
+    "shuffle": "Shuffle (Aléatoire)",
+    "borderspot": "Borderspot",
+    "flagspot": "Flagspot",
+    "moviespot": "Moviespot",
+    "affichespot": "Affichespot",
+    "songspot": "Songspot",
+    "coverspot": "Coverspot",
+    "wordspot": "Wordspot",
+    "cluespot": "Cluespot",
+    "spellspot": "Spellspot",
+    "factspot": "Factspot",
+    "colorspot": "Colorspot",
+    "countspot": "Countspot",
+    "rankspot": "Rankspot",
+    "ricochet": "Ricochet",
+}
+
+
+def pick_next_shuffle_game(room: Room) -> str:
+    if not room.shuffle_bag:
+        bag = list(ALL_PLAYABLE_GAMES)
+        random.shuffle(bag)
+        if len(bag) > 1 and bag[-1] == room.game_type:
+            bag[0], bag[-1] = bag[-1], bag[0]
+        room.shuffle_bag = bag
+    return room.shuffle_bag.pop()
+
 
 def normalize_game_type(raw: str | None) -> str:
     val = str(raw or "").strip().lower()
+    if val in ("shuffle", "random", "aleatoire"):
+        return "shuffle"
     if val in ("affichespot", "moviespot", "borderspot"):
         return val
     if val in ("flagspot", "flagments"):
@@ -265,6 +305,9 @@ def serialize_room_for_player(room: Room, viewer_id: str) -> dict[str, Any]:
         "type": "room_state",
         "code": room.code,
         "game_type": room.game_type,
+        "game_label": GAME_LABELS.get(room.game_type, room.game_type),
+        "shuffle_mode": room.shuffle_mode,
+        "selected_mode": "shuffle" if room.shuffle_mode else room.game_type,
         "difficulty": cur_diff,
         "difficulty_label": cur_diff_label,
         "next_difficulty": next_diff_key,
@@ -486,6 +529,8 @@ async def start_new_round(room: Room, replace_broken: bool = False) -> None:
     cancel_room_timer(room)
     if not replace_broken:
         room.round_number += 1
+        if room.shuffle_mode:
+            room.game_type = pick_next_shuffle_game(room)
     room.round_token = secrets.token_urlsafe(8)
     room.round_started_at = time.time()
     room.first_solver_id = None
@@ -494,9 +539,14 @@ async def start_new_round(room: Room, replace_broken: bool = False) -> None:
     for p in room.players.values():
         p.reset_for_round()
 
+    shuffle_diff_note = ""
     if room.game_type == "borderspot":
-        room.difficulty = DIFFICULTY_ORDER[room.border_round_index % len(DIFFICULTY_ORDER)]
-        room.border_round_index += 1
+        if room.shuffle_mode:
+            room.difficulty = random.choice(DIFFICULTY_ORDER)
+            shuffle_diff_note = DIFFICULTY_LABELS.get(room.difficulty, "")
+        else:
+            room.difficulty = DIFFICULTY_ORDER[room.border_round_index % len(DIFFICULTY_ORDER)]
+            room.border_round_index += 1
 
         s, e, path = BORDER_GRAPH.pick_fun_round(difficulty=room.difficulty, exclude_pairs=room.used_border_pairs)
         room.border_start = s
@@ -511,7 +561,10 @@ async def start_new_round(room: Room, replace_broken: bool = False) -> None:
         if replace_broken and room.movie_id is not None:
             room.broken_trailer_ids.add(room.movie_id)
         else:
-            if room.moviespot_difficulty_mode in TRAILER_DIFFICULTY_ORDER:
+            if room.shuffle_mode:
+                room.moviespot_difficulty = random.choice(TRAILER_DIFFICULTY_ORDER)
+                shuffle_diff_note = TRAILER_DIFFICULTY_LABELS.get(room.moviespot_difficulty, "")
+            elif room.moviespot_difficulty_mode in TRAILER_DIFFICULTY_ORDER:
                 room.moviespot_difficulty = room.moviespot_difficulty_mode
             else:
                 room.moviespot_difficulty = TRAILER_DIFFICULTY_ORDER[
@@ -531,7 +584,10 @@ async def start_new_round(room: Room, replace_broken: bool = False) -> None:
             room.used_trailer_ids.clear()
 
     elif room.game_type == "flagspot":
-        if room.flag_difficulty_mode in FLAG_DIFFICULTY_ORDER:
+        if room.shuffle_mode:
+            room.flag_difficulty = random.choice(FLAG_DIFFICULTY_ORDER)
+            shuffle_diff_note = FLAG_DIFFICULTY_LABELS.get(room.flag_difficulty, "")
+        elif room.flag_difficulty_mode in FLAG_DIFFICULTY_ORDER:
             room.flag_difficulty = room.flag_difficulty_mode
         else:
             room.flag_difficulty = FLAG_DIFFICULTY_ORDER[room.flag_round_index % len(FLAG_DIFFICULTY_ORDER)]
@@ -544,7 +600,9 @@ async def start_new_round(room: Room, replace_broken: bool = False) -> None:
             room.used_flag_codes.clear()
 
     elif room.game_type in EXTRA_GAME_TYPES:
-        init_extra_round(room)
+        init_extra_round(room, random_difficulty=room.shuffle_mode)
+        if room.shuffle_mode and room.extra.get("difficulty_label"):
+            shuffle_diff_note = str(room.extra["difficulty_label"])
 
     else:
         movie = MOVIE_CATALOG.pick_random(exclude_ids=room.used_movie_ids)
@@ -552,6 +610,11 @@ async def start_new_round(room: Room, replace_broken: bool = False) -> None:
         room.used_movie_ids.add(movie.id)
         if len(room.used_movie_ids) >= len(MOVIE_CATALOG.movies):
             room.used_movie_ids.clear()
+
+    if room.shuffle_mode and not replace_broken:
+        g_name = GAME_LABELS.get(room.game_type, room.game_type)
+        suffix = f" ({shuffle_diff_note})" if shuffle_diff_note else ""
+        await broadcast_event(room, "info", f"Shuffle : {g_name}{suffix}")
 
     await broadcast_room(room)
 
@@ -996,7 +1059,8 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                 game_type = normalize_game_type(msg.get("game_type"))
 
                 code = generate_room_code()
-                room = Room(code=code, game_type=game_type, host_id=player_id)
+                is_shuffle = game_type == "shuffle"
+                room = Room(code=code, game_type=game_type, host_id=player_id, shuffle_mode=is_shuffle)
                 player = PlayerState(player_id=player_id, name=name, color=color, ws=ws)
                 room.players[player_id] = player
                 ROOMS[code] = room
@@ -1024,7 +1088,9 @@ async def websocket_endpoint(ws: WebSocket) -> None:
             elif action == "switch_game" and current_room:
                 if player_id != current_room.host_id:
                     continue
-                current_room.game_type = normalize_game_type(msg.get("game_type"))
+                new_gt = normalize_game_type(msg.get("game_type"))
+                current_room.shuffle_mode = new_gt == "shuffle"
+                current_room.game_type = new_gt
                 current_room.phase = "lobby"
                 cancel_room_timer(current_room)
                 await broadcast_room(current_room)

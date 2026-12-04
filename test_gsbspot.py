@@ -471,3 +471,27 @@ def test_all_ten_extra_allspot_games_end_to_end():
         ws2.send_json({"action": "give_up"})
         assert recv_state(ws1)["phase"] == "round_over"
         _ = recv_state(ws2)
+
+def test_shuffle_mode_picks_random_games_and_difficulties():
+    client = TestClient(app)
+    with client.websocket_connect("/ws") as ws1:
+        ws1.send_json({"action": "create_room", "name": "Aramis", "color": "#3b82f6", "game_type": "shuffle"})
+        st = recv_state(ws1)
+        assert st["shuffle_mode"] is True
+        assert st["selected_mode"] == "shuffle"
+        assert st["phase"] == "lobby"
+
+        seen_games = []
+        for _ in range(14):
+            ws1.send_json({"action": "start_round"})
+            st = recv_state(ws1)
+            assert st["shuffle_mode"] is True
+            assert st["selected_mode"] == "shuffle"
+            assert st["game_type"] != "shuffle"
+            assert st["phase"] == "playing"
+            seen_games.append(st["game_type"])
+            ws1.send_json({"action": "give_up"})
+            st = recv_state(ws1)
+            assert st["phase"] == "round_over"
+
+        assert len(set(seen_games)) == 14

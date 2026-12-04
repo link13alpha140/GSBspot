@@ -43,15 +43,19 @@ EXTRA_GAME_TYPES = {
 }
 
 
-def init_extra_round(room: Any) -> None:
+def init_extra_round(room: Any, random_difficulty: bool = False) -> None:
     gt = room.game_type
     room.extra = {}
 
     if gt in ("songspot", "coverspot"):
         idx_key = f"{gt}_round_index"
-        r_idx = room.extra_meta.get(idx_key, 0)
-        diff = MUSIC_DIFFICULTY_ORDER[r_idx % len(MUSIC_DIFFICULTY_ORDER)]
-        room.extra_meta[idx_key] = r_idx + 1
+        if random_difficulty:
+            import random as _rnd
+            diff = _rnd.choice(MUSIC_DIFFICULTY_ORDER)
+        else:
+            r_idx = room.extra_meta.get(idx_key, 0)
+            diff = MUSIC_DIFFICULTY_ORDER[r_idx % len(MUSIC_DIFFICULTY_ORDER)]
+            room.extra_meta[idx_key] = r_idx + 1
         used = room.used_extra.setdefault(gt, set())
         track = (
             MUSIC_CATALOG.pick_random_song(difficulty=diff, exclude_ids=used)
@@ -129,9 +133,13 @@ def init_extra_round(room: Any) -> None:
         }
 
     elif gt == "spellspot":
-        r_idx = room.extra_meta.get("spellspot_round_index", 0)
-        diff = MUSIC_DIFFICULTY_ORDER[r_idx % len(MUSIC_DIFFICULTY_ORDER)]
-        room.extra_meta["spellspot_round_index"] = r_idx + 1
+        if random_difficulty:
+            import random as _rnd
+            diff = _rnd.choice(MUSIC_DIFFICULTY_ORDER)
+        else:
+            r_idx = room.extra_meta.get("spellspot_round_index", 0)
+            diff = MUSIC_DIFFICULTY_ORDER[r_idx % len(MUSIC_DIFFICULTY_ORDER)]
+            room.extra_meta["spellspot_round_index"] = r_idx + 1
         used = room.used_extra.setdefault("spellspot", set())
         sw = pick_spell_word(difficulty=diff, exclude_ids=used)
         used.add(sw.id)

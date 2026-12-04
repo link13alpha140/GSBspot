@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://www.youtube.com">
   <link rel="preconnect" href="https://i.ytimg.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=7" />
+  <link rel="stylesheet" href="/static/style.css?v=8" />
 </head>
 <body>
   <div id="toast-container"></div>
@@ -43,7 +43,7 @@
           <h3>Nouvelle salle</h3>
           <p class="muted">Sélectionne un jeu ci-dessous puis crée ton salon privé.</p>
         </div>
-        <button id="btn-create-room" class="btn btn-primary btn-full">Créer une room · Borderspot</button>
+        <button id="btn-create-room" class="btn btn-primary btn-full">Créer une room · Shuffle (Aléatoire)</button>
       </div>
 
       <div class="panel action-panel">
@@ -59,7 +59,7 @@
     </section>
 
     <nav class="cat-tabs" id="cat-tabs">
-      <button type="button" class="cat-tab active" data-cat="all">Tous (14)</button>
+      <button type="button" class="cat-tab active" data-cat="all">Tous (15)</button>
       <button type="button" class="cat-tab" data-cat="geo">Géo (2)</button>
       <button type="button" class="cat-tab" data-cat="media">Ciné & Musique (4)</button>
       <button type="button" class="cat-tab" data-cat="words">Mots & Quiz (4)</button>
@@ -67,7 +67,19 @@
     </nav>
 
     <section class="games-grid" id="games-grid">
-      <button type="button" class="game-tile selected" data-game="borderspot" data-cat="geo" data-title="Borderspot">
+      <button type="button" class="game-tile selected shuffle-tile" data-game="shuffle" data-cat="all" data-title="Shuffle (Aléatoire)">
+        <div class="tile-banner">
+          <img src="/static/img/shuffle.jpg?v=8" alt="Shuffle" loading="eager" />
+          <span class="tile-pill">14 jeux · Aléatoire</span>
+          <span class="tile-selected-badge">Sélectionné</span>
+        </div>
+        <div class="tile-body">
+          <h2>Shuffle</h2>
+          <p>Un mode et une difficulté tirés au hasard à chaque nouvelle manche pour tout découvrir.</p>
+        </div>
+      </button>
+
+      <button type="button" class="game-tile" data-game="borderspot" data-cat="geo" data-title="Borderspot">
         <div class="tile-banner">
           <img src="/static/img/borderspot.jpg?v=7" alt="Borderspot" loading="eager" />
           <span class="tile-pill">6 200+ trajets</span>
@@ -256,6 +268,7 @@
       <div class="mode-select-wrap">
         <label for="mode-select" class="code-label">JEU</label>
         <select id="mode-select" class="mode-select">
+          <option value="shuffle">Shuffle (Jeu & difficulté aléatoires)</option>
           <optgroup label="Géographie">
             <option value="borderspot">Borderspot (Globe 3D)</option>
             <option value="flagspot">Flagspot (Drapeaux)</option>
@@ -282,6 +295,7 @@
       </div>
 
       <div class="bar-right">
+        <span id="shuffle-badge" class="diff-badge hidden">Shuffle</span>
         <span id="streak-badge" class="stat-chip" title="Série Borderspot">Série 0</span>
         <span id="round-badge" class="stat-chip">Salon</span>
         <span id="timer-badge" class="stat-chip mono hidden">00:00</span>
@@ -946,9 +960,9 @@
     </div>
   </main>
 
-  <script src="/static/globe.js?v=7"></script>
-  <script src="/static/moviespot_player.js?v=7"></script>
-  <script src="/static/extra_games.js?v=7"></script>
-  <script src="/static/app.js?v=7"></script>
+  <script src="/static/globe.js?v=8"></script>
+  <script src="/static/moviespot_player.js?v=8"></script>
+  <script src="/static/extra_games.js?v=8"></script>
+  <script src="/static/app.js?v=8"></script>
 </body>
 </html>
